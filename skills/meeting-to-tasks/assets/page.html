@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{PAGE_TITLE}}</title>
-<meta name="claude:search" content="Meeting summary with a task board. Move tasks between To do, In progress and Done, sort out unclear ones in a side panel, change owners and due dates, add tasks, and open the whole board as editable formatted text to copy or send to a Slack channel you pick, then read the quick summary and timed key points below. Also known as meeting notes, action items, kanban.">
+<meta name="claude:search" content="Ongoing task board for a series of meetings. Move tasks between To do, In progress and Done, sort out unclear ones in a side panel, change owners and due dates, add tasks, and open the whole board as editable formatted text to copy or send to a Slack channel you pick. A meeting log below keeps the summary and timed key notes of every meeting added. Also known as meeting notes, action items, kanban.">
 <link rel="stylesheet" href="{{FONTS}}">
 <style>
 {{SKIN}}
@@ -80,12 +80,17 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:18p
 dialog{border:1px solid var(--line);border-radius:min(var(--radius),16px);background:var(--bg);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 24px))}
 dialog::backdrop{background:rgb(0 0 0/.55)}
 form{display:grid;gap:14px}form label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+#log{margin-top:16px;border-bottom:1px solid var(--line)}#log details{border-top:1px solid var(--line)}
+#log summary{display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 4px;cursor:pointer;list-style:none}#log summary::-webkit-details-marker{display:none}
+#log summary::before{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg)}#log details[open]>summary::before{transform:rotate(45deg)}
+#log summary h3{flex:1;overflow-wrap:anywhere}#log summary:hover h3{color:var(--accent)}#log .label{flex:none}.meeting{padding:0 4px 24px 26px}.meeting .lead{margin-top:0}.meeting h4{margin:24px 0 0;font:600 16px/1.4 var(--body)}
+@media(max-width:600px){.meeting{padding-left:4px}}
 footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--muted)}
 </style></head><body>
 {{BRAND_TOP}}
 <main class="wrap">
 <header>
-<div class="top">{{LOGO}}{{KICKER}}</div>
+<div class="top">{{LOGO}}<span id="latest"></span></div>
 <h1>{{HEADLINE}}</h1>
 </header>
 <section aria-labelledby="board-title">
@@ -94,16 +99,13 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:va
 <p class="note" id="note" role="status">Loading tasks...</p>
 <div class="boards"><div class="side" id="side"></div><div class="board" id="board"></div></div>
 </section>
-<section aria-labelledby="summary-title"><h2 id="summary-title">Quick summary</h2>
-<p class="lead">{{TLDR}}</p><p class="context">{{CONTEXT}}</p>
-<p class="muted" style="margin-top:12px">{{ATTENDEES}}</p></section>
-<section aria-labelledby="points-title"><h2 id="points-title">Key points</h2>
-<ol class="points">{{KEY_POINTS}}</ol></section>
-<footer>{{FOOTER}}</footer>
+<section aria-labelledby="log-title"><div class="row between"><h2 id="log-title">Meetings</h2><span class="label" id="log-count"></span></div>
+<p class="muted" id="log-note" role="status" style="margin-top:12px">Loading meetings...</p><div id="log"></div></section>
+<footer>Notes and tasks come from each meeting's transcript. Owners can be changed on the board.</footer>
 </main>
 <div id="menu" popover="auto" role="menu" aria-label="Task options"><button type="button" role="menuitem" id="m-edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7L3 17.2zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg><span>Edit</span></button><button type="button" role="menuitem" id="m-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg><span id="m-delete-text">Delete</span></button></div>
 <dialog id="viewer" aria-labelledby="v-title"><h2 id="v-title"></h2>
-<dl><dt>Owner</dt><dd id="v-owner"></dd><dt>Due</dt><dd id="v-due"></dd><dt>Status</dt><dd><span id="v-status"></span></dd><dt>Priority</dt><dd id="v-priority"></dd><dt id="v-time-label">In the call</dt><dd id="v-time"></dd></dl>
+<dl><dt>Owner</dt><dd id="v-owner"></dd><dt>Due</dt><dd id="v-due"></dd><dt>Status</dt><dd><span id="v-status"></span></dd><dt>Priority</dt><dd id="v-priority"></dd><dt id="v-time-label">From</dt><dd id="v-time"></dd></dl>
 <p id="v-notes"></p>
 <div class="row between"><button type="button" class="icon" id="v-edit" aria-label="Edit task" title="Edit task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7L3 17.2zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></button><div class="row"><button type="button" class="main" id="v-close">Close</button></div></div></dialog>
 <dialog id="summary" aria-labelledby="s-title"><h2 id="s-title">Board summary</h2>
@@ -134,8 +136,8 @@ const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const STATUSES=[['todo','To do'],['doing','In progress'],['done','Done'],['unclear','Unclear']];
 const PRIORITIES=[['high','High'],['medium','Medium'],['low','Low']];
-const tasks=new Map(),cards=new Map(),columns={},queues=new Map();
-let db=null,editing=null,viewing=null,armed=false,loaded=false;
+const tasks=new Map(),meetings=new Map(),logRows=new Map(),cards=new Map(),columns={},queues=new Map();
+let db=null,editing=null,viewing=null,armed=false,loaded=false,tasksReady=false,meetingsReady=false;
 const note=text=>{$('note').textContent=text||'';$('note').hidden=!text};
 const statusOf=t=>STATUSES.some(s=>s[0]===t.status)?t.status:'todo';
 const priorityOf=t=>PRIORITIES.some(p=>p[0]===t.priority)?t.priority:'medium';
@@ -200,8 +202,42 @@ function draw(){
   if(menuFor&&!tasks.has(menuFor)&&menu.matches(':popover-open'))menu.hidePopover();
   if(viewing&&$('viewer').open){if(tasks.has(viewing))fillViewer();else $('viewer').close()}}
 const taskLine=(t,owner)=>(t.title||'Untitled task')+' ('+[owner&&t.owner,t.due?'due '+dueDay(t):'no date'].filter(Boolean).join(', ')+')';
+const RECORDING=/^https:\/\/fathom\.video\/share\/[\w-]+$/;
+const meetingDay=m=>/^\d{4}-\d{2}-\d{2}$/.test(m.date||'')?new Date(m.date+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'No date';
+const sortedMeetings=()=>[...meetings].sort((a,b)=>String(b[1].date||'').localeCompare(String(a[1].date||''))||b[0].localeCompare(a[0]));
+const latestMeeting=()=>{const first=sortedMeetings()[0];return first?first[1]:null};
+const secondsOf=stamp=>/^\d+(:\d{2}){1,2}$/.test(stamp||'')?stamp.split(':').reduce((total,part)=>total*60+Number(part),0):null;
+function recordingLink(m,cls,text,stamp){
+  if(!m||!RECORDING.test(m.recording_url||''))return make('span',cls,text);
+  const a=make('a',cls,text),at=secondsOf(stamp);a.href=m.recording_url+(at==null?'':'?timestamp='+at);a.target='_blank';a.rel='noopener';return a}
+const lengthLabel=m=>[m.minutes?m.minutes+' min':'',RECORDING.test(m.recording_url||'')?'Recording':''].filter(Boolean).join(' · ');
+function meetingBody(m){
+  const box=make('div','meeting');
+  if(lengthLabel(m))box.append(recordingLink(m,'label',lengthLabel(m)));
+  if(m.tldr)box.append(make('p','lead',m.tldr));
+  if(m.context)box.append(make('p','context',m.context));
+  if(Array.isArray(m.attendees)&&m.attendees.length){const p=make('p','muted',m.attendees.join(', '));p.style.marginTop='12px';box.append(p)}
+  const points=(Array.isArray(m.key_points)?m.key_points:[]).slice().sort((a,b)=>(secondsOf(a.timestamp)||0)-(secondsOf(b.timestamp)||0));
+  if(points.length){
+    const list=make('ol','points');
+    for(const point of points){const li=make('li'),text=make('div');text.append(make('span','label',point.type||''),make('h3','',point.headline||''),make('p','muted',point.detail||''));li.append(recordingLink(m,'time',point.timestamp||'',point.timestamp),text);list.append(li)}
+    box.append(make('h4','','Key notes'),list)}
+  return box}
+function drawLog(){
+  const rows=sortedMeetings();
+  $('log-count').textContent=rows.length?rows.length+(rows.length===1?' meeting':' meetings'):'';
+  $('log-note').textContent=rows.length?'':'No meetings yet.';$('log-note').hidden=!!rows.length;
+  const last=latestMeeting(),label=last?lengthLabel(last):'';$('latest').replaceChildren(...(label?[recordingLink(last,'label','Latest: '+label)]:[]));
+  for(const [id,row] of logRows)if(!meetings.has(id)){row.el.remove();logRows.delete(id)}
+  const first=!logRows.size;
+  rows.forEach(([id,m],i)=>{
+    let row=logRows.get(id);
+    if(!row){row={el:make('details'),head:make('summary'),data:''};row.el.append(row.head);row.el.open=first&&i===0;logRows.set(id,row)}
+    const data=JSON.stringify(m);
+    if(row.data!==data){row.data=data;row.head.replaceChildren(make('h3','',meetingDay(m)+(m.title?', '+m.title:'')),make('span','label',m.minutes?m.minutes+' min':''));row.el.replaceChildren(row.head,meetingBody(m))}
+    if($('log').children[i]!==row.el)$('log').insertBefore(row.el,$('log').children[i]||null)})}
 function boardMessage(){
-  const box=make('div'),title=document.querySelector('h1').textContent.trim(),lead=document.querySelector('.lead').textContent.trim();
+  const box=make('div'),title=document.querySelector('h1').textContent.trim(),last=latestMeeting(),lead=last&&last.tldr?'Latest meeting, '+meetingDay(last)+': '+last.tldr:'';
   const p=make('p');p.append(make('b','',title));box.append(p);
   if(lead)box.append(make('p','',lead));
   for(const [key,name] of ['unclear','todo','doing','done'].map(k=>STATUSES.find(s=>s[0]===k))){
@@ -418,7 +454,7 @@ function fillViewer(){
   $('v-title').textContent=t.title||'Untitled task';$('v-owner').textContent=t.owner||'Unassigned';$('v-due').textContent=dueDetail(t);
   $('v-status').className='status s-'+statusOf(t);$('v-status').textContent=STATUSES.find(s=>s[0]===statusOf(t))[1];
   $('v-priority').textContent=PRIORITIES.find(p=>p[0]===priorityOf(t))[1];
-  $('v-time').textContent=t.timestamp||'';$('v-time').hidden=$('v-time-label').hidden=!t.timestamp;$('v-notes').textContent=t.notes||''}
+  const m=meetings.get(t.meeting),from=[m?meetingDay(m):'',t.timestamp].filter(Boolean).join(' at ');$('v-time').replaceChildren(recordingLink(m,'',from,t.timestamp));$('v-time').hidden=$('v-time-label').hidden=!from;$('v-notes').textContent=t.notes||''}
 function openViewer(id){
   if(!tasks.get(id)?.notes)return;
   viewing=id;fillViewer();$('viewer').showModal()}
@@ -438,7 +474,7 @@ async function submit(work){
 $('form').addEventListener('submit',e=>{
   e.preventDefault();const v=formValues();if(!v.title)return $('f-title').focus();
   submit(()=>{
-    if(!editing)return db.collection('tasks').add({...v,dueText:'',timestamp:'',order:Math.max(0,...[...tasks.values()].map(orderOf).filter(n=>n<1e9))+1});
+    if(!editing)return db.collection('tasks').add({...v,dueText:'',timestamp:'',meeting:'',order:Math.max(0,...[...tasks.values()].map(orderOf).filter(n=>n<1e9))+1});
     const id=editing,old=tasks.get(id)||{},change={};
     for(const k in v)if(v[k]!==(old[k]||''))change[k]=v[k];
     if('due' in change)change.dueText='';
@@ -457,12 +493,18 @@ $('filter-owner').addEventListener('change',draw);
 async function start(saved){
   const slow=setTimeout(()=>note("Tasks haven't loaded yet. Still trying..."),10000);
   try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
-  if(!db){clearTimeout(slow);note("The task board isn't available in this view. Open the page on claude.ai while signed in.");return}
+  if(!db){clearTimeout(slow);$('log-note').textContent="Meetings aren't available in this view.";note("The task board isn't available in this view. Open the page on claude.ai while signed in.");return}
+  db.collection('meetings').onSnapshot(snap=>{
+    if(snap.metadata.fromCache&&snap.empty)return;
+    meetings.clear();for(const d of snap.docs)meetings.set(d.id,d.data());
+    drawLog();if(viewing&&$('viewer').open&&tasks.has(viewing))fillViewer();
+    if(!snap.metadata.fromCache){meetingsReady=true;$('open-summary').disabled=!tasksReady}
+  },()=>{meetingsReady=true;$('open-summary').disabled=!tasksReady;if(!meetings.size)$('log-note').textContent="Meetings couldn't load. Reload the page to try again."});
   db.collection('tasks').onSnapshot(snap=>{
     tasks.clear();for(const d of snap.docs)tasks.set(d.id,d.data());
     draw();
     if(snap.metadata.fromCache)return;
-    clearTimeout(slow);$('add').disabled=$('open-summary').disabled=false;
+    clearTimeout(slow);$('add').disabled=false;tasksReady=true;$('open-summary').disabled=!meetingsReady;
     if(!loaded||$('note').textContent.startsWith('Tasks haven')||!snap.empty&&$('note').textContent.startsWith('No tasks'))note('');
     loaded=true;if(snap.empty)note('No tasks yet. Use Add task to create one.')
   },()=>{clearTimeout(slow);$('add').disabled=$('open-summary').disabled=true;note('The task board lost its connection. Reload the page to try again.')});

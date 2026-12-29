@@ -1,11 +1,11 @@
 # meeting-to-tasks
 
-A Claude Code skill that turns a meeting into a task board.
+A Claude Code skill that turns meetings into tasks on one ongoing board.
 
-Give it a Fathom share link, a transcript file or pasted text. It lists the tasks with a suggested owner for each, waits for you to confirm, then makes a page on claude.ai with:
+Give it a Fathom share link, a transcript file or pasted text. It lists the tasks with a suggested owner for each, waits for you to confirm, then adds them to a board page on claude.ai with:
 
 - a board: Unclear, To do, In progress and Done
-- a quick summary and key points with timestamps
+- a meeting log, where each meeting opens to its summary and timed key notes
 - a **Board summary** you can edit, copy, or send to a Slack channel you pick
 
 ## Install
@@ -31,7 +31,8 @@ Or just ask: "turn this call into tasks".
 
 ## Good to know
 
-- Pages made from a Fathom link include that link, so anyone who can open the page can play the call. Ask for no recording link to leave it out.
+- The first time, it asks what to name the board. Later meetings in the same series are added to that board. Say so if you want a separate one.
+- Meetings added from a Fathom link keep that link, so anyone who can open the board can play the call. Ask for no recording link to leave it out.
 - Pages start private. Share one from its Share menu, and give people Contributor access if they should move cards.
 - Nothing is sent to Slack by itself. Someone picks a channel and confirms, and it posts from their own Slack account. To disconnect or switch accounts, use the link in the pop-up, which opens claude.ai's connector settings.
 - With The Kiln's `brand-guide` plugin installed, pages use the Kiln brand. Without it, they use a plain default style.
