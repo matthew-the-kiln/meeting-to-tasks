@@ -32,5 +32,5 @@ Or just ask: "turn this call into tasks".
 ## Good to know
 
 - Pages start private. Share one from its Share menu, and give people Contributor access if they should move cards.
-- Nothing is sent to Slack by itself. Someone picks a channel and confirms, and it posts from their own Slack account.
+- Nothing is sent to Slack by itself. Someone picks a channel and confirms, and it posts from their own Slack account. To disconnect or switch accounts, use the link in the pop-up, which opens claude.ai's connector settings.
 - With The Kiln's `brand-guide` plugin installed, pages use the Kiln brand. Without it, they use a plain default style.

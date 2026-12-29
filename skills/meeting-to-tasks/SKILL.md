@@ -83,7 +83,7 @@ With the claude-artifacts tools:
 
 ## 6. Slack
 
-Never post to Slack yourself. People send the recap from the page: Board summary, then **Send to Slack**. The pop-up shows the connected Slack account and the channels Slack returns. They pick one or type to search, confirm it, and see when it was sent. The page warns when a channel is public, shared outside, or can't be identified. It posts through the clicking person's own Slack connector on claude.ai, so each sender needs Slack connected there.
+Never post to Slack yourself. People send the recap from the page: Board summary, then **Send to Slack**. The pop-up shows the connected Slack account and the channels Slack returns. They pick one or type to search, confirm it, and see when it was sent. The page warns when a channel is public, shared outside, or can't be identified. It posts through the clicking person's own Slack connector on claude.ai, so each sender needs Slack connected there. The page can't disconnect Slack itself: the pop-up links to claude.ai's connector settings and checks the account again when the person comes back.
 
 **Suggested channel.** The page offers the last channel used on that board, stored at `settings/slack` in its database. To fill it in for a new board, `db_write` a `set` there with `{"id": "C...", "name": "channel-name", "kind": "private" | "public" | "shared" | ""}`. Use the channel the user named, or the saved default in `config.json` (`slack_channel_name`, `slack_channel_id`). Do this only with a real channel ID, and leave `kind` as `""` if you haven't checked it. With no channel, skip this: people pick one on the page.
 

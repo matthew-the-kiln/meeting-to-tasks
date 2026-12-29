@@ -108,6 +108,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:va
 <div class="row between"><button type="button" id="s-reset">Reset from board</button><div class="row"><button type="button" id="s-close">Close</button><button type="button" id="s-copy" aria-live="polite">Copy</button><button type="button" class="main" id="s-slack">Send to Slack</button></div></div></dialog>
 <dialog id="slack" aria-labelledby="k-title"><h2 id="k-title">Send to Slack</h2>
 <p id="k-account" class="muted" style="margin-top:6px" hidden></p>
+<p style="margin-top:4px"><a id="k-settings" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Connect or disconnect in claude.ai settings</a></p>
 <section id="k-pick"><form id="k-form"><div class="channel-field"><span aria-hidden="true">#</span><input id="k-query" type="search" aria-label="Channel name" placeholder="Type a channel name" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false"></div></form><div id="k-results"></div></section>
 <section id="k-confirm" hidden><p>Send the board summary to <b id="k-channel"></b>? <span id="k-as"></span></p><p class="note" id="k-warning"></p></section>
 <section id="k-sent" hidden><p><b id="k-sent-text"></b></p><p><a id="k-link" target="_blank" rel="noopener">Open in Slack</a></p></section>
@@ -385,6 +386,14 @@ $('k-back').addEventListener('click',()=>{slackView('pick');$('k-query').focus()
 $('k-close').addEventListener('click',()=>$('slack').close());
 $('slack').addEventListener('cancel',e=>{if(sending)e.preventDefault()});
 $('s-slack').addEventListener('click',openSlack);
+let leftForSettings=false;
+$('k-settings').addEventListener('click',()=>{leftForSettings=true});
+const recheckSlack=async()=>{
+  if(!leftForSettings||document.hidden||sending)return;
+  leftForSettings=false;browsed=null;$('k-account').hidden=true;$('k-account').textContent='';$('k-as').textContent='It posts from your connected Slack account.';
+  if(!$('slack').open||!$('k-sent').hidden)return;
+  $('k-query').value='';slackView('pick');await browse();showAccount()};
+addEventListener('focus',recheckSlack);document.addEventListener('visibilitychange',recheckSlack);
 $('m-delete').addEventListener('click',async()=>{
   if(!deleteArmed){deleteArmed=true;$('m-delete-text').textContent='Delete for good?';return}
   const id=menuFor;menu.hidePopover();
