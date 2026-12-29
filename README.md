@@ -1,0 +1,36 @@
+# meeting-to-tasks
+
+A Claude Code skill that turns a meeting into a task board.
+
+Give it a Fathom share link, a transcript file or pasted text. It lists the tasks with a suggested owner for each, waits for you to confirm, then makes a page on claude.ai with:
+
+- a board: Unclear, To do, In progress and Done
+- a quick summary and key points with timestamps
+- a **Board summary** you can edit, copy, or send to a Slack channel you pick
+
+## Install
+
+In Claude Code:
+
+    /plugin marketplace add matthew-the-kiln/meeting-to-tasks
+    /plugin install meeting-to-tasks@meeting-to-tasks
+
+While this repository is private, you need access to it on GitHub first.
+
+## Use
+
+    /meeting-to-tasks:meeting-to-tasks https://fathom.video/share/...
+
+Or just ask: "turn this call into tasks".
+
+## What you need
+
+- Python 3 and `curl`
+- Claude Code signed in to claude.ai, with the claude-artifacts tools, to create the page
+- Slack connected in claude.ai under Settings > Connectors, only to use **Send to Slack**
+
+## Good to know
+
+- Pages start private. Share one from its Share menu, and give people Contributor access if they should move cards.
+- Nothing is sent to Slack by itself. Someone picks a channel and confirms, and it posts from their own Slack account.
+- With The Kiln's `brand-guide` plugin installed, pages use the Kiln brand. Without it, they use a plain default style.

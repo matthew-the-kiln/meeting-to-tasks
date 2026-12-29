@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{PAGE_TITLE}}</title>
+<meta name="claude:search" content="Meeting summary with a task board. Move tasks between To do, In progress and Done, sort out unclear ones in a side panel, change owners and due dates, add tasks, and open the whole board as editable formatted text to copy or send to a Slack channel you pick, then read the quick summary and timed key points below. Also known as meeting notes, action items, kanban.">
+<link rel="stylesheet" href="{{FONTS}}">
+<style>
+{{SKIN}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+.wrap{max-width:1320px;margin:auto;padding:24px 16px 64px;display:grid;gap:36px}
+@media(min-width:760px){.wrap{padding-inline:40px}}
+.top,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top,.between{justify-content:space-between}
+.label{font-family:var(--mono);font-size:13px;color:var(--muted)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.1;letter-spacing:-.02em;font-weight:500;margin:20px 0 0}
+h1 em{white-space:normal}h2{font-size:28px;font-weight:500}h3{font-size:18px;font-weight:600}
+p{margin:0}.lead{font-size:19px;max-width:66ch;margin-top:12px}.muted{color:var(--muted)}
+.context{max-width:70ch;margin-top:12px;color:var(--muted)}
+a{color:var(--accent)}
+.boards{display:grid;gap:28px;margin-top:16px}
+@media(min-width:1040px){.boards{grid-template-columns:minmax(0,1fr) minmax(0,3.3fr)}}
+.board{display:grid;gap:14px}
+@media(min-width:760px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.col{border:1px solid var(--line);border-radius:var(--radius);padding:14px;background:color-mix(in srgb,var(--panel) 55%,var(--bg));display:flex;flex-direction:column;gap:12px;min-height:130px;max-height:420px}
+@media(min-width:760px){.col{height:600px;max-height:none}}
+.side .col{border-width:2px;border-style:dashed}
+@media(min-width:760px) and (max-width:1039px){.side .col{height:auto;max-height:420px}}
+.hint{font-size:14px;color:var(--muted);margin-top:-6px}
+.s-todo{--sb:light-dark(#dae3ee,#22303f);--st:light-dark(#2b4765,#a9c4e2);--sl:light-dark(#54779c,#5f86ad)}
+.s-doing{--sb:light-dark(#f7e3c4,#3b2b12);--st:light-dark(#7d4405,#f0bd62);--sl:light-dark(#b7791f,#b7791f)}
+.s-done{--sb:light-dark(#d5ebe6,#14332f);--st:light-dark(#0b5a54,#7fd1c5);--sl:light-dark(#0f766e,#2c9184)}
+.s-unclear{--sb:light-dark(#f6d9d3,#41201b);--st:light-dark(#9a2a1c,#f3a798);--sl:light-dark(#b42318,#c0503f)}
+.status{font:600 15px/1.4 var(--body);letter-spacing:0;background:var(--sb);color:var(--st);border-radius:99px;padding:4px 12px}
+.board .col,.side .col{border-color:color-mix(in srgb,var(--sl) 55%,transparent);background:color-mix(in srgb,var(--sb) 28%,var(--bg))}
+.col.over{outline:2px solid var(--accent)}
+.list{display:grid;gap:10px;align-content:start;min-height:0;flex:1;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;margin-inline:-6px;padding:3px 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:min(var(--radius),14px);padding:14px;display:grid;gap:10px;cursor:grab}
+.card b{font-weight:600;overflow-wrap:anywhere}.card.done b{color:var(--muted);text-decoration:line-through}
+.pill{font-size:14px;border-radius:99px;padding:2px 10px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);overflow-wrap:anywhere}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px}
+select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:38px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(-45deg,transparent 50%,var(--muted) 50%);background-size:6px 6px;background-repeat:no-repeat;background-position:right 20px center,right 14px center}
+select:hover{border-color:var(--muted)}#filter-owner{min-width:150px;max-width:220px}
+button{cursor:pointer}button.main{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.card.more{cursor:pointer}.card.more:hover{border-color:var(--accent)}
+.card .meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.card .foot .prio,.card .foot .pill{font-size:13px;line-height:20px;padding:1px 9px;border-radius:6px}
+#menu{position:fixed;inset:auto;margin:0;width:max-content;min-width:170px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);box-shadow:0 10px 30px rgb(0 0 0/.28)}
+#menu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:start;font-size:15px}
+#menu button:hover,#menu button:focus-visible{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+#menu svg{width:16px;height:16px;fill:currentColor;flex:none}#m-delete{color:light-dark(#9a2a1c,#f3a798)}
+.card p{font-size:13px;line-height:1.45;margin-top:-4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.prio{justify-self:start;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 8px;color:var(--muted)}
+.prio.high{background:var(--ink);border-color:var(--ink);color:var(--bg)}.prio.medium{border-color:var(--ink);color:var(--ink)}
+.icon{flex:none;width:44px;height:44px;padding:0;margin:-10px -12px -10px auto;display:grid;place-items:center;border-color:transparent;background:none;color:var(--muted)}
+.icon:hover{color:var(--accent);background:var(--accent-soft)}.icon svg{width:18px;height:18px;fill:currentColor}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:18px 0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+#v-edit{margin:0 0 0 -12px}
+#summary{width:min(720px,calc(100vw - 24px))}#summary[open]{display:grid;gap:14px}
+#s-text{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;height:min(52vh,520px);overflow-y:auto;overflow-wrap:anywhere}
+#s-text p{margin:0 0 10px}#s-text ul{margin:0 0 14px;padding-left:24px}#s-text ul ul{margin:2px 0 6px}
+#slack{width:min(520px,calc(100vw - 24px))}#slack section{display:grid;gap:14px;margin:14px 0 18px}.channel-field{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}.channel-field:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.channel-field span{display:grid;place-items:center;width:44px;flex:none;font-size:18px;font-weight:600;color:var(--muted);background:color-mix(in srgb,var(--ink) 6%,transparent);border-right:1px solid var(--line)}.channel-field input{flex:1;border:0;border-radius:0;outline:none}
+#k-results{display:grid;gap:6px;max-height:260px;overflow-y:auto;padding:3px}#k-results button{text-align:start;display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}#slack .note{margin:0}
+#s-tools{gap:6px}#s-tools button{min-width:44px}
+#v-notes{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:20px}#v-title{overflow-wrap:anywhere}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{border-radius:8px;padding:10px 14px;background:var(--warn-soft);color:var(--warn);margin-top:12px}
+[hidden]{display:none!important}
+.points{list-style:none;margin:12px 0 0;padding:0}
+.points li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.points p{max-width:72ch;margin-top:4px}.time{font-family:var(--mono);font-size:14px}
+dialog{border:1px solid var(--line);border-radius:min(var(--radius),16px);background:var(--bg);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 24px))}
+dialog::backdrop{background:rgb(0 0 0/.55)}
+form{display:grid;gap:14px}form label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:var(--muted)}
+</style></head><body>
+{{BRAND_TOP}}
+<main class="wrap">
+<header>
+<div class="top">{{LOGO}}<span class="label">{{KICKER}}</span></div>
+<h1>{{HEADLINE}}</h1>
+</header>
+<section aria-labelledby="board-title">
+<div class="row between"><h2 id="board-title">Tasks</h2>
+<div class="row"><select id="filter-owner" aria-label="Show tasks for"><option value="">Everyone</option></select><button type="button" id="open-summary" disabled>Board summary</button><button class="main" id="add" disabled>Add task</button></div></div>
+<p class="note" id="note" role="status">Loading tasks...</p>
+<div class="boards"><div class="side" id="side"></div><div class="board" id="board"></div></div>
+</section>
+<section aria-labelledby="summary-title"><h2 id="summary-title">Quick summary</h2>
+<p class="lead">{{TLDR}}</p><p class="context">{{CONTEXT}}</p>
+<p class="muted" style="margin-top:12px">{{ATTENDEES}}{{RECORDING}}</p></section>
+<section aria-labelledby="points-title"><h2 id="points-title">Key points</h2>
+<ol class="points">{{KEY_POINTS}}</ol></section>
+<footer>{{FOOTER}}</footer>
+</main>
+<div id="menu" popover="auto" role="menu" aria-label="Task options"><button type="button" role="menuitem" id="m-edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7L3 17.2zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg><span>Edit</span></button><button type="button" role="menuitem" id="m-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg><span id="m-delete-text">Delete</span></button></div>
+<dialog id="viewer" aria-labelledby="v-title"><h2 id="v-title"></h2>
+<dl><dt>Owner</dt><dd id="v-owner"></dd><dt>Due</dt><dd id="v-due"></dd><dt>Status</dt><dd><span id="v-status"></span></dd><dt>Priority</dt><dd id="v-priority"></dd><dt id="v-time-label">In the call</dt><dd id="v-time"></dd></dl>
+<p id="v-notes"></p>
+<div class="row between"><button type="button" class="icon" id="v-edit" aria-label="Edit task" title="Edit task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7L3 17.2zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></button><div class="row"><button type="button" class="main" id="v-close">Close</button></div></div></dialog>
+<dialog id="summary" aria-labelledby="s-title"><h2 id="s-title">Board summary</h2>
+<p class="hint">Edit the text, then copy it or send it to Slack. Changes here don't change the tasks on the board.</p>
+<div class="row" id="s-tools" role="toolbar" aria-label="Formatting"><button type="button" data-format="bold" aria-label="Bold" title="Bold"><b>B</b></button><button type="button" data-format="italic" aria-label="Italic" title="Italic"><i>I</i></button><button type="button" data-format="insertUnorderedList">Bullets</button></div>
+<div id="s-text" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="s-title" autofocus></div>
+<div class="row between"><button type="button" id="s-reset">Reset from board</button><div class="row"><button type="button" id="s-close">Close</button><button type="button" id="s-copy" aria-live="polite">Copy</button><button type="button" class="main" id="s-slack">Send to Slack</button></div></div></dialog>
+<dialog id="slack" aria-labelledby="k-title"><h2 id="k-title">Send to Slack</h2>
+<p id="k-account" class="muted" style="margin-top:6px" hidden></p>
+<section id="k-pick"><form id="k-form"><div class="channel-field"><span aria-hidden="true">#</span><input id="k-query" type="search" aria-label="Channel name" placeholder="Type a channel name" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false"></div></form><div id="k-results"></div></section>
+<section id="k-confirm" hidden><p>Send the board summary to <b id="k-channel"></b>? <span id="k-as"></span></p><p class="note" id="k-warning"></p></section>
+<section id="k-sent" hidden><p><b id="k-sent-text"></b></p><p><a id="k-link" target="_blank" rel="noopener">Open in Slack</a></p></section>
+<p id="k-status" class="muted" role="status" style="margin:14px 0"></p>
+<div class="row between"><button type="button" id="k-back">Change channel</button><div class="row"><button type="button" id="k-close">Cancel</button><button type="button" class="main" id="k-send">Send now</button></div></div></dialog>
+<dialog id="editor" aria-labelledby="editor-title"><form id="form">
+<h2 id="editor-title">Edit task</h2>
+<label>Task<textarea id="f-title" rows="2" required maxlength="300"></textarea></label>
+<label>Owner<input id="f-owner" list="owners" maxlength="80" placeholder="Unassigned"></label><datalist id="owners"></datalist>
+<label>Due date<input id="f-due" type="date"></label>
+<label>Status<select id="f-status"></select></label>
+<label>Priority<select id="f-priority"></select></label>
+<label>Description<textarea id="f-notes" rows="4" maxlength="2000"></textarea></label>
+<p class="note" id="form-error" role="alert" hidden></p>
+<div class="row between"><button type="button" id="delete">Delete</button><div class="row"><button type="button" id="cancel">Cancel</button><button class="main" id="save">Save</button></div></div>
+</form></dialog>
+<script>{
+const $=id=>document.getElementById(id);
+const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const STATUSES=[['todo','To do'],['doing','In progress'],['done','Done'],['unclear','Unclear']];
+const PRIORITIES=[['high','High'],['medium','Medium'],['low','Low']];
+const tasks=new Map(),cards=new Map(),columns={},queues=new Map();
+let db=null,editing=null,viewing=null,armed=false,loaded=false;
+const note=text=>{$('note').textContent=text||'';$('note').hidden=!text};
+const statusOf=t=>STATUSES.some(s=>s[0]===t.status)?t.status:'todo';
+const priorityOf=t=>PRIORITIES.some(p=>p[0]===t.priority)?t.priority:'medium';
+const rankOf=t=>({high:0,medium:1,low:2})[priorityOf(t)];
+const orderOf=t=>typeof t.order==='number'?t.order:1e9;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dueDay=t=>/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')?new Date(t.due+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'No date';
+const dueDetail=t=>dueDay(t)+(t.dueText?' ('+t.dueText+')':'');
+function queue(id,work){
+  const next=(queues.get(id)||Promise.resolve()).catch(()=>{}).then(work);
+  queues.set(id,next);return next}
+const saveFailed=e=>e&&e.code==='invalid_argument'?"Not saved. You may only have view access: ask the owner to make you a Contributor.":'Not saved. Check your connection and try again.';
+async function move(id,status){
+  const t=tasks.get(id);if(!db||!t||statusOf(t)===status)return;
+  try{await queue(id,()=>db.doc('tasks/'+id).update({status}));note('')}
+  catch(e){note(saveFailed(e));draw()}}
+for(const [key,name] of STATUSES){
+  const col=make('section','col s-'+key),head=make('div','row between'),count=make('span','label','0'),list=make('div','list');
+  head.append(make('h3','status',name),count);col.append(head,list);
+  if(key==='unclear')head.after(make('p','hint',"Needs an owner or more detail. Drag it to To do once it's clear."));
+  $(key==='unclear'?'side':'board').append(col);columns[key]={list,count};
+  col.addEventListener('dragover',e=>{e.preventDefault();col.classList.add('over')});
+  col.addEventListener('dragleave',e=>{if(!col.contains(e.relatedTarget))col.classList.remove('over')});
+  col.addEventListener('drop',e=>{e.preventDefault();col.classList.remove('over');move(e.dataTransfer.getData('text/plain'),key)})}
+function cardFor(id){
+  if(cards.has(id))return cards.get(id);
+  const el=make('article','card'),meta=make('div','meta'),owner=make('span','pill'),due=make('span','pill'),prio=make('span','prio'),title=make('b'),foot=make('div','foot'),notes=make('p','muted'),edit=make('button','icon');
+  edit.type='button';edit.title='Options';edit.setAttribute('aria-haspopup','menu');edit.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  meta.append(owner,edit);foot.append(prio,due);el.append(meta,title,notes,foot);el.draggable=true;
+  el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',id);e.dataTransfer.effectAllowed='move'});
+  el.addEventListener('click',()=>openViewer(id));
+  title.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openViewer(id)}});
+  edit.addEventListener('click',e=>{e.stopPropagation();openMenu(id,edit)});
+  const card={el,prio,title,owner,due,notes,edit};cards.set(id,card);return card}
+function draw(){
+  const names=[...new Set([...tasks.values()].map(t=>t.owner).filter(Boolean))].sort(),chosen=$('filter-owner').value;
+  const signature=JSON.stringify(names);
+  if($('owners').dataset.names!==signature){
+    $('owners').dataset.names=signature;
+    $('owners').replaceChildren(...names.map(n=>{const o=make('option');o.value=n;return o}));
+    $('filter-owner').replaceChildren(...['',...names,'-'].map(n=>{const o=make('option','',n==='-'?'Unassigned':n||'Everyone');o.value=n;return o}));
+    $('filter-owner').value=names.includes(chosen)||chosen==='-'?chosen:''}
+  const filter=$('filter-owner').value;
+  for(const [id,card] of cards)if(!tasks.has(id)){card.el.remove();cards.delete(id)}
+  for(const [key] of STATUSES){
+    const rows=[...tasks].filter(([,t])=>statusOf(t)===key&&(!filter||(filter==='-'?!t.owner:t.owner===filter))).sort((a,b)=>rankOf(a[1])-rankOf(b[1])||orderOf(a[1])-orderOf(b[1])||(a[0]<b[0]?-1:1));
+    columns[key].count.textContent=rows.length;
+    const keep=new Set(rows.map(r=>r[0]));
+    for(const [id,card] of cards)if(card.el.parentNode===columns[key].list&&!keep.has(id))card.el.remove();
+    rows.forEach(([id,t],i)=>{
+      const c=cardFor(id);
+      c.title.textContent=t.title||'Untitled task';
+      c.owner.textContent=t.owner||'Unassigned';c.owner.classList.toggle('warn',!t.owner);
+      const late=key!=='done'&&t.due&&t.due<today();
+      c.due.textContent=dueDay(t);c.due.title=late?'Overdue':'';c.due.classList.toggle('warn',!!late||!t.due);
+      const level=priorityOf(t);c.prio.className='prio '+level;c.prio.title='Priority';c.prio.textContent=PRIORITIES.find(p=>p[0]===level)[1];
+      c.notes.textContent=t.notes||'';c.notes.hidden=!t.notes;
+      c.el.classList.toggle('done',key==='done');c.el.classList.toggle('more',!!t.notes);
+      if(t.notes){c.title.tabIndex=0;c.title.setAttribute('role','button')}else{c.title.removeAttribute('tabindex');c.title.removeAttribute('role')}
+      c.edit.setAttribute('aria-label','Options for '+(t.title||'task'));
+      if(columns[key].list.children[i]!==c.el)columns[key].list.insertBefore(c.el,columns[key].list.children[i]||null)})}
+  if(menuFor&&!tasks.has(menuFor)&&menu.matches(':popover-open'))menu.hidePopover();
+  if(viewing&&$('viewer').open){if(tasks.has(viewing))fillViewer();else $('viewer').close()}}
+const taskLine=(t,owner)=>(t.title||'Untitled task')+' ('+[owner&&t.owner,t.due?'due '+dueDay(t):'no date'].filter(Boolean).join(', ')+')';
+function boardMessage(){
+  const box=make('div'),title=document.querySelector('h1').textContent.trim(),lead=document.querySelector('.lead').textContent.trim();
+  const p=make('p');p.append(make('b','',title));box.append(p);
+  if(lead)box.append(make('p','',lead));
+  for(const [key,name] of ['unclear','todo','doing','done'].map(k=>STATUSES.find(s=>s[0]===k))){
+    const rows=[...tasks.values()].filter(t=>statusOf(t)===key).sort((a,b)=>rankOf(a)-rankOf(b)||orderOf(a)-orderOf(b)),head=make('p'),list=make('ul');
+    head.append(make('b','',name));box.append(head,list);
+    if(!rows.length){list.append(make('li','','None'));continue}
+    if(key==='unclear'){for(const t of rows)list.append(make('li','',taskLine(t,true)));continue}
+    const owners=[...new Set(rows.map(t=>t.owner||''))].sort((a,b)=>!a-!b||a.localeCompare(b));
+    for(const owner of owners){
+      const li=make('li'),inner=make('ul');li.append(make('b','',owner||'Unassigned'),inner);list.append(li);
+      for(const t of rows.filter(t=>(t.owner||'')===owner))inner.append(make('li','',taskLine(t)))}}
+  return box.innerHTML}
+function plainText(root){
+  let out='';
+  const line=()=>{if(out&&!out.endsWith('\n'))out+='\n'};
+  const walk=(node,depth)=>{
+    if(node.nodeType===3){out+=node.data.replace(/\s+/g,' ');return}
+    if(node.nodeName==='BR'){out+='\n';return}
+    const isItem=node.nodeName==='LI',isBlock=/^(P|DIV|UL|OL)$/.test(node.nodeName),isList=/^(UL|OL)$/.test(node.nodeName);
+    if(isItem){line();out+='    '.repeat(depth-1)+(depth>1?'◦ ':'• ')}else if(isBlock)line();
+    if(node.nodeName==='P'&&out&&!out.endsWith('\n\n'))out+='\n';
+    for(const child of node.childNodes)walk(child,depth+(isList?1:0));
+    if(isItem||isBlock)line()};
+  for(const child of root.childNodes)walk(child,0);
+  return out.replace(/\n{3,}/g,'\n\n').trim()}
+async function copySummary(){
+  const area=$('s-text'),html=area.innerHTML,text=plainText(area),selection=getSelection(),range=selection.rangeCount?selection.getRangeAt(0).cloneRange():null;let copied=false;  const fill=e=>{e.preventDefault();e.stopImmediatePropagation();e.clipboardData.setData('text/html',html);e.clipboardData.setData('text/plain',text);copied=true};
+  document.addEventListener('copy',fill,true);
+  try{selection.selectAllChildren(area);copied=document.execCommand('copy')&&copied}catch(e){copied=false}
+  document.removeEventListener('copy',fill,true);selection.removeAllRanges();if(range)selection.addRange(range);
+  if(copied)return true;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);return true}catch(e){}
+  try{await navigator.clipboard.writeText(text);return true}catch(e){return false}}
+const copyResult=ok=>ok?'Copied':"Couldn't copy. Try again";
+let copyTimer=0;
+const menu=$('menu');let menuFor=null,pressedOpen=false,deleteArmed=false;
+document.addEventListener('pointerdown',()=>{pressedOpen=menu.matches(':popover-open')},true);
+function openMenu(id,button){
+  if(pressedOpen&&menuFor===id){pressedOpen=false;return}
+  menuFor=id;deleteArmed=false;$('m-delete-text').textContent='Delete';
+  menu.showPopover();
+  const b=button.getBoundingClientRect(),m=menu.getBoundingClientRect();
+  menu.style.left=Math.max(8,Math.min(b.right-m.width,innerWidth-m.width-8))+'px';
+  menu.style.top=(b.bottom+m.height+4>innerHeight?Math.max(8,b.top-m.height-4):b.bottom+4)+'px';
+  $('m-edit').focus({preventScroll:true})}
+addEventListener('scroll',()=>{if(menu.matches(':popover-open'))menu.hidePopover()},true);
+addEventListener('resize',()=>{if(menu.matches(':popover-open'))menu.hidePopover()});
+menu.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const items=[...menu.querySelectorAll('button')],step=e.key==='ArrowDown'?1:-1;items[(items.indexOf(document.activeElement)+step+items.length)%items.length].focus()}});
+$('m-edit').addEventListener('click',()=>{menu.hidePopover();openEditor(menuFor)});
+let summaryEdited=false;
+function openSummary(html){
+  if(html!=null){$('s-text').innerHTML=html;summaryEdited=true}else if(!summaryEdited)$('s-text').innerHTML=boardMessage();
+  $('s-copy').textContent='Copy';$('summary').showModal()}
+$('open-summary').addEventListener('click',()=>openSummary());
+$('s-text').addEventListener('input',()=>{summaryEdited=true});
+$('s-text').addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
+$('s-tools').addEventListener('pointerdown',e=>e.preventDefault());
+$('s-tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('s-text').focus();document.execCommand(b.dataset.format)}});
+$('s-reset').addEventListener('click',()=>{$('s-text').innerHTML=boardMessage();summaryEdited=false});
+$('s-close').addEventListener('click',()=>$('summary').close());
+$('s-copy').addEventListener('click',async()=>{
+  const ok=await copySummary();$('s-copy').textContent=copyResult(ok);clearTimeout(copyTimer);
+  copyTimer=setTimeout(()=>{$('s-copy').textContent='Copy'},2500)});
+const SLACK='Slack',FIND='slack_search_channels',POST='slack_send_message',PROFILE='slack_read_user_profile',CHANNEL_ID=/^[CG][A-Z0-9]{7,}$/;
+const slackReady=window.claude&&window.claude.use?window.claude.use('mcp').catch(()=>null):Promise.resolve(null);
+let channel=null,sending=false,searchRun=0,searchTimer=0,browsed=null,lastUsed=null;
+const slackError=e=>({needs_reauth:'Slack needs you to sign in again: claude.ai Settings, Connectors.',server_not_connected:"Slack isn't connected. Add it in claude.ai Settings, Connectors, then try again.",selection_required:'You have more than one Slack connector. Choose one when claude.ai asks, then try again.',not_in_manifest:"Slack isn't allowed for this page.",blocked_by_policy:"This Slack action isn't available to you.",approval_required:'Slack needs your approval. Try again and choose Allow.',no_connectors:"Slack isn't available in this view. Use Copy instead.",rate_limited:'Too many tries. Wait a moment, then try again.',tool_error:'Slack said: '+(e&&e.message||'something went wrong')})[e&&e.code]||"Couldn't reach Slack. Use Copy instead, or try again.";
+const schemaOf=async(mcp,tool)=>{try{return (await mcp.describeTool(SLACK,tool)).inputSchema||null}catch(e){return null}};
+const fieldIn=(schema,names)=>names.find(n=>schema&&schema.properties&&schema.properties[n]);
+function markdown(root){
+  const inline=(node,skip)=>[...node.childNodes].filter(c=>!skip||!/^(UL|OL)$/.test(c.nodeName)).map(c=>{
+    if(c.nodeType===3)return c.data.replace(/\s+/g,' ').replace(/<!/g,'< !');
+    if(c.nodeName==='BR')return '\n';
+    const text=inline(c,skip),mark={B:'**',STRONG:'**',I:'_',EM:'_'}[c.nodeName];
+    return mark&&text.trim()?text.replace(/^(\s*)([\s\S]*?)(\s*)$/,(_,a,b,z)=>a+mark+b+mark+z):text}).join('');
+  const list=(node,depth)=>[...node.children].map(li=>/^(UL|OL)$/.test(li.nodeName)?list(li,depth+1):['    '.repeat(depth)+'- '+inline(li,true).trim(),...[...li.children].filter(c=>/^(UL|OL)$/.test(c.nodeName)).map(c=>list(c,depth+1))].join('\n')).join('\n');
+  const blocks=[];let loose='';
+  const flush=()=>{if(loose.trim())blocks.push(loose.trim());loose=''};
+  for(const node of root.childNodes){
+    if(/^(UL|OL)$/.test(node.nodeName)){flush();blocks.push(list(node,0))}
+    else if(/^(P|DIV)$/.test(node.nodeName)){flush();const lists=[...node.children].filter(c=>/^(UL|OL)$/.test(c.nodeName)),text=inline(node,true).trim();if(text)blocks.push(text);for(const l of lists)blocks.push(list(l,0))}
+    else{const box=make('div');box.append(node.cloneNode(true));loose+=inline(box)}}
+  flush();return blocks.join('\n\n')}
+function channelsIn(result){
+  const found=new Map(),add=(id,name,kind)=>{if(CHANNEL_ID.test(id)&&name&&!found.has(id))found.set(id,{id,name:String(name).replace(/^#/,'').trim(),kind})};
+  const fromText=text=>{
+    for(const part of text.split(/\n(?=#{2,}\s)|\n\s*\n|\n-{3,}/)){
+      const id=part.match(/\b[CG][A-Z0-9]{7,}\b/),name=part.match(/\bname\W*?[:=]\W*#?([^\s,|*`)\]]+)/i)||part.match(/#([\p{L}\p{N}_-]+)/u);
+      if(id&&name)add(id[0],name[1],/ext[_ -]?shared|slack connect/i.test(part)?'shared':/private/i.test(part)&&!/private\W+(false|no)/i.test(part)?'private':/public/i.test(part)?'public':'')}};
+  const walk=v=>{
+    if(typeof v==='string'){let parsed=null;try{parsed=JSON.parse(v)}catch(e){}if(parsed&&typeof parsed==='object')walk(parsed);else fromText(v)}
+    else if(Array.isArray(v))v.forEach(walk);
+    else if(v&&typeof v==='object'){
+      const id=v.id||v.channel_id;
+      if(typeof id==='string'&&CHANNEL_ID.test(id)&&(v.name||v.channel_name))add(id,v.name||v.channel_name,v.is_ext_shared?'shared':v.is_private===true?'private':v.is_private===false?'public':'');
+      else Object.values(v).forEach(walk)}};
+  walk(result.structuredContent||null);for(const block of result.content||[])if(block.type==='text')walk(block.text);
+  return [...found.values()]}
+const kindLabel=kind=>({private:'Private',public:'Public',shared:'Shared outside'})[kind]||'';
+function slackView(view,status){
+  for(const name of ['pick','confirm','sent'])$('k-'+name).hidden=name!==view;
+  $('k-back').hidden=$('k-send').hidden=view!=='confirm';$('k-close').textContent=view==='sent'?'Done':'Cancel';$('k-status').textContent=status||'';$('k-status').hidden=!status}
+function pickChannel(choice){
+  channel=choice;$('k-channel').textContent='#'+choice.name;
+  $('k-warning').textContent=choice.kind==='private'?'':choice.kind==='public'?'This is a public channel: everyone in the workspace can read it.':choice.kind==='shared'?'This channel is shared with people outside your company.':"The page can't tell whether this channel is private. Check before you send.";
+  $('k-warning').hidden=choice.kind==='private';slackView('confirm');$('k-send').focus()}
+async function lookup(query){
+  const mcp=await slackReady;if(!mcp)throw {code:'no_connectors'};
+  const schema=await schemaOf(mcp,FIND),input={[fieldIn(schema,['query','name','search'])||'query']:query},types=schema&&schema.properties&&schema.properties.channel_types;
+  if(!schema||types)input.channel_types=types&&types.type==='array'?['public_channel','private_channel']:'public_channel,private_channel';
+  return channelsIn(await mcp.callTool(SLACK,FIND,input,{cache:false}))}
+async function browse(){
+  const run=++searchRun,show=status=>{
+    const list=browsed||[],known=lastUsed&&list.find(c=>c.id===lastUsed.id),first=lastUsed?[{...lastUsed,...known,last:true}]:[];
+    showChannels([...first,...list.filter(c=>!lastUsed||c.id!==lastUsed.id)],status)};
+  if(browsed)return show(browsed.length?'':'Type a name to search your channels.');
+  show('Loading channels...');
+  try{const found=await lookup('');browsed=found;if(run===searchRun)show(found.length?'':'Type a name to search your channels.')}
+  catch(error){
+    if(error&&error.code==='tool_error')browsed=[];
+    if(run===searchRun)show(browsed?'Type a name to search your channels.':slackError(error))}}
+async function search(){
+  clearTimeout(searchTimer);if(!$('slack').open)return;const query=$('k-query').value.trim().replace(/^#+/,'');if(!query)return browse();
+  const run=++searchRun;showChannels([],'Searching...');
+  try{const list=await lookup(query);if(run===searchRun)showChannels(list,list.length?'':'No channels found for #'+query+'.')}
+  catch(error){if(run===searchRun)showChannels([],slackError(error))}}
+async function openSlack(){
+  $('k-query').value='';slackView('pick');showChannels([],'Loading channels...');$('slack').showModal();$('k-query').focus();
+  const run=++searchRun;
+  try{const saved=(await db.doc('settings/slack').get()).data();
+    if(saved&&CHANNEL_ID.test(saved.id)&&saved.name)lastUsed={id:saved.id,name:String(saved.name),kind:saved.kind}}catch(e){}
+  if(run===searchRun)await browse();
+  showAccount()}
+function accountIn(result){
+  const info={},fields=[['real','(?:real|full)[_ ]?name'],['shown','display[_ ]?name'],['plain','(?:user[_ ]?)?name'],['email','e-?mail(?:[_ ]?address)?'],['team','(?:workspace|team)(?:[_ ]?name)?']];
+  const put=(key,value)=>{const hit=fields.find(f=>new RegExp('^(?:'+f[1]+')$','i').test(key.trim()));if(hit&&!info[hit[0]]&&String(value).trim())info[hit[0]]=String(value).trim()};
+  const walk=v=>{
+    if(typeof v==='string'){let parsed=null;try{parsed=JSON.parse(v)}catch(e){}if(parsed&&typeof parsed==='object')return walk(parsed);
+      for(const line of v.split('\n')){const m=line.replace(/[*`]/g,'').match(/^[\s#-]*([\w -]{3,20}):\s*(.+)$/);if(m)put(m[1],m[2])}}
+    else if(Array.isArray(v))v.forEach(walk);
+    else if(v&&typeof v==='object')for(const [key,value] of Object.entries(v)){if(typeof value==='string'&&!value.includes('\n'))put(key,value);if(value&&(typeof value==='object'||String(value).includes('\n')))walk(value)}};
+  walk(result.structuredContent||null);for(const block of result.content||[])if(block.type==='text')walk(block.text);
+  const name=info.real||info.shown||info.plain||info.email;
+  return name?{name,detail:[info.email!==name&&info.email,info.team].filter(Boolean).join(', ')}:null}
+async function showAccount(){
+  const paint=(line,as)=>{$('k-account').textContent=line;$('k-account').hidden=!line;$('k-as').textContent=as};
+  try{
+    const mcp=await slackReady;if(!mcp)return paint('','It posts from your Slack account.');
+    const about=async name=>{try{return await mcp.describeTool(SLACK,name)}catch(e){return null}};
+    const ownId=tool=>(tool&&tool.description||'').match(/\bU[A-Z0-9]{7,}\b/);
+    const profile=async()=>{
+      const tool=await about(PROFILE),input={};
+      if(tool&&((tool.inputSchema||{}).required||[]).includes('user_id')){
+        const own=ownId(tool)||ownId(await about(POST))||ownId(await about(FIND));if(!own)throw {code:'no_user_id'};input.user_id=own[0]}
+      return {known:!!tool,result:await mcp.callTool(SLACK,PROFILE,input,{cache:false})}};
+    let answer;
+    try{answer=await profile()}catch(e){if(!e||e.code!=='tool_error')throw e;answer=await profile()}
+    const account=accountIn(answer.result);if(!account)throw {code:'no_name_in_answer'};
+    paint('Connected as '+account.name+(account.detail?' ('+account.detail+')':''),'It posts as '+account.name+'.')
+  }catch(e){paint(browsed?"Slack is connected, but the page couldn't read the account name. Reason: "+(e&&e.code||'unknown')+(e&&e.code==='tool_error'&&e.message?', '+String(e.message).slice(0,160):'')+'.':'','It posts from your connected Slack account.')}}
+function showChannels(list,status){
+  $('k-results').replaceChildren(...list.map(c=>{const b=make('button');b.type='button';b.append(make('span','','#'+c.name),make('span','muted',[c.last&&'Last used',kindLabel(c.kind)].filter(Boolean).join(' · ')));b.addEventListener('click',()=>pickChannel(c));return b}));
+  $('k-status').textContent=status;$('k-status').hidden=!status}
+$('k-form').addEventListener('submit',e=>{e.preventDefault();search()});
+$('k-query').addEventListener('input',()=>{
+  const clean=$('k-query').value.replace(/^\s*#+/,'');if(clean!==$('k-query').value)$('k-query').value=clean;
+  ++searchRun;clearTimeout(searchTimer);searchTimer=setTimeout(search,350)});
+$('k-send').addEventListener('click',async()=>{
+  if(sending||!channel)return;
+  const target=channel,message=markdown($('s-text'));if(!message)return slackView('confirm','The summary is empty.');
+  sending=true;$('k-send').disabled=$('k-back').disabled=$('k-close').disabled=true;slackView('confirm','Sending...');let called=false;
+  try{
+    const mcp=await slackReady,schema=mcp&&await schemaOf(mcp,POST),to=fieldIn(schema,['channel_id','channel']),body=fieldIn(schema,['message','text']);
+    if(!to||!body)slackView('confirm',"Not sent. The page couldn't read how your Slack connector sends messages. Search for the channel again, or use Copy.");
+    else{
+      called=true;const result=await mcp.callTool(SLACK,POST,{[to]:target.id,[body]:message},{cache:false});
+      $('k-sent-text').textContent='Sent to #'+target.name+' at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+      const link=JSON.stringify(result.structuredContent||result.content||'').match(/https:\/\/[a-z0-9-]+(?:\.enterprise)?\.slack\.com\/archives\/[\w\/?=&.-]+/i);
+      $('k-link').parentNode.hidden=!link;if(link)$('k-link').href=link[0];
+      slackView('sent');db.doc('settings/slack').set({id:target.id,name:target.name,kind:target.kind||''}).catch(()=>{})}
+  }catch(error){
+    const unsure=called&&!['needs_reauth','server_not_connected','selection_required','not_in_manifest','blocked_by_policy','approval_required','rate_limited','tool_error','bad_request'].includes(error&&error.code);
+    slackView('confirm',unsure?"Slack didn't confirm this. It may have been sent, so check #"+target.name+' before you try again.':'Not sent. '+slackError(error))}
+  sending=false;$('k-send').disabled=$('k-back').disabled=$('k-close').disabled=false});
+$('k-back').addEventListener('click',()=>{slackView('pick');$('k-query').focus()});
+$('k-close').addEventListener('click',()=>$('slack').close());
+$('slack').addEventListener('cancel',e=>{if(sending)e.preventDefault()});
+$('s-slack').addEventListener('click',openSlack);
+$('m-delete').addEventListener('click',async()=>{
+  if(!deleteArmed){deleteArmed=true;$('m-delete-text').textContent='Delete for good?';return}
+  const id=menuFor;menu.hidePopover();
+  try{await queue(id,()=>db.doc('tasks/'+id).delete());note('')}catch(e){note(saveFailed(e))}});
+function fillViewer(){
+  const t=tasks.get(viewing);
+  $('v-title').textContent=t.title||'Untitled task';$('v-owner').textContent=t.owner||'Unassigned';$('v-due').textContent=dueDetail(t);
+  $('v-status').className='status s-'+statusOf(t);$('v-status').textContent=STATUSES.find(s=>s[0]===statusOf(t))[1];
+  $('v-priority').textContent=PRIORITIES.find(p=>p[0]===priorityOf(t))[1];
+  $('v-time').textContent=t.timestamp||'';$('v-time').hidden=$('v-time-label').hidden=!t.timestamp;$('v-notes').textContent=t.notes||''}
+function openViewer(id){
+  if(!tasks.get(id)?.notes)return;
+  viewing=id;fillViewer();$('viewer').showModal()}
+function openEditor(id,draft){
+  if(!db)return;
+  editing=id;armed=false;const t=draft||tasks.get(id)||{};
+  $('editor-title').textContent=id?'Edit task':'Add task';$('delete').hidden=!id;$('delete').textContent='Delete';$('form-error').hidden=true;
+  for(const k of ['title','owner','due','notes'])$('f-'+k).value=t[k]||'';
+  $('f-status').value=statusOf(t);$('f-priority').value=priorityOf(t);
+  if(!$('editor').open)$('editor').showModal()}
+const formValues=()=>({title:$('f-title').value.trim(),owner:$('f-owner').value.trim(),due:$('f-due').value,notes:$('f-notes').value.trim(),status:$('f-status').value,priority:$('f-priority').value});
+async function submit(work){
+  $('save').disabled=$('delete').disabled=true;
+  try{await work();$('editor').close();note('')}
+  catch(e){$('form-error').textContent=saveFailed(e);$('form-error').hidden=false}
+  $('save').disabled=$('delete').disabled=false}
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();const v=formValues();if(!v.title)return $('f-title').focus();
+  submit(()=>{
+    if(!editing)return db.collection('tasks').add({...v,dueText:'',timestamp:'',order:Math.max(0,...[...tasks.values()].map(orderOf).filter(n=>n<1e9))+1});
+    const id=editing,old=tasks.get(id)||{},change={};
+    for(const k in v)if(v[k]!==(old[k]||''))change[k]=v[k];
+    if('due' in change)change.dueText='';
+    return Object.keys(change).length?queue(id,()=>db.doc('tasks/'+id).update(change)):Promise.resolve()})});
+$('delete').addEventListener('click',()=>{
+  if(!armed){armed=true;$('delete').textContent='Delete for good?';return}
+  const id=editing;submit(()=>queue(id,()=>db.doc('tasks/'+id).delete()))});
+for(const [key,name] of STATUSES){const o=make('option','',name);o.value=key;$('f-status').append(o)}
+for(const [key,name] of PRIORITIES){const o=make('option','',name);o.value=key;$('f-priority').append(o)}
+$('v-close').addEventListener('click',()=>$('viewer').close());
+$('v-edit').addEventListener('click',()=>{$('viewer').close();openEditor(viewing)});
+$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))$('viewer').close()});
+$('cancel').addEventListener('click',()=>$('editor').close());
+$('add').addEventListener('click',()=>openEditor(null));
+$('filter-owner').addEventListener('change',draw);
+async function start(saved){
+  const slow=setTimeout(()=>note("Tasks haven't loaded yet. Still trying..."),10000);
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){clearTimeout(slow);note("The task board isn't available in this view. Open the page on claude.ai while signed in.");return}
+  db.collection('tasks').onSnapshot(snap=>{
+    tasks.clear();for(const d of snap.docs)tasks.set(d.id,d.data());
+    draw();
+    if(snap.metadata.fromCache)return;
+    clearTimeout(slow);$('add').disabled=$('open-summary').disabled=false;
+    if(!loaded||$('note').textContent.startsWith('Tasks haven')||!snap.empty&&$('note').textContent.startsWith('No tasks'))note('');
+    loaded=true;if(snap.empty)note('No tasks yet. Use Add task to create one.')
+  },()=>{clearTimeout(slow);$('add').disabled=$('open-summary').disabled=true;note('The task board lost its connection. Reload the page to try again.')});
+  if(saved&&saved.open)openEditor(saved.id,saved.values);
+  if(saved&&saved.summary!=null){openSummary(saved.summary);if(!saved.summaryOpen)$('summary').close()}}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({open:$('editor').open,id:editing,values:formValues(),summary:summaryEdited?$('s-text').innerHTML:null,summaryOpen:$('summary').open}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}</script>
+</body></html>

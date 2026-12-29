@@ -1,0 +1,8 @@
+{
+  "name": "meeting-to-tasks",
+  "description": "Turn meetings into task boards.",
+  "owner": { "name": "Matthew Lubi" },
+  "plugins": [
+    { "name": "meeting-to-tasks", "source": "./", "description": "Turn a meeting into assigned tasks on a shared board, with a recap you can edit and send to Slack." }
+  ]
+}

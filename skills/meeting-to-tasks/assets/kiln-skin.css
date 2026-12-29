@@ -1,0 +1,2 @@
+:root{--bg:var(--kiln-paper);--panel:var(--kiln-paper-raised);--ink:var(--kiln-ink);--muted:var(--kiln-muted);--line:var(--kiln-line);--accent:var(--kiln-accent);--on-accent:var(--kiln-paper);--accent-soft:color-mix(in srgb,var(--kiln-accent) 13%,var(--kiln-paper-raised));--warn:light-dark(#7a4b00,#f0bd62);--warn-soft:light-dark(#f7e4bd,#3a2c12);--radius:var(--kiln-radius);--display:var(--kiln-font-display);--body:var(--kiln-font-body);--mono:var(--kiln-font-mono)}
+.label{font-weight:700;letter-spacing:.12em;text-transform:uppercase}
