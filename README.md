@@ -5,7 +5,9 @@ A Claude Code skill that turns meetings into tasks on one ongoing board.
 Give it a Fathom share link, a transcript file or pasted text. It lists the tasks with a suggested owner for each, waits for you to confirm, then adds them to a board page on claude.ai with:
 
 - a board: Unclear, To do, In progress and Done
-- a meeting log, where each meeting opens to its summary and timed key notes
+- a client tag on each task, with filters for client and owner
+- a separate meeting log tab, where each meeting opens to its summary and timed key notes
+- an Add meeting button: paste a Fathom link and its transcript, check the suggested tasks, and add them without leaving the page
 - a **Board summary** you can edit, copy, or send to a Slack channel you pick
 
 ## Install
