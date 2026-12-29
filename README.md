@@ -17,8 +17,6 @@ In Claude Code:
     /plugin marketplace add matthew-the-kiln/meeting-to-tasks
     /plugin install meeting-to-tasks@meeting-to-tasks
 
-While this repository is private, you need access to it on GitHub first.
-
 ## Use
 
     /meeting-to-tasks:meeting-to-tasks https://fathom.video/share/...
@@ -31,10 +29,23 @@ Or just ask: "turn this call into tasks".
 - Claude Code signed in to claude.ai, with the claude-artifacts tools, to create the page
 - Slack connected in claude.ai under Settings > Connectors, only to use **Send to Slack**
 
+## Who can do what
+
+Boards start private. The owner shares one from its Share menu and picks a role for each person:
+
+| Role | View the board and log | Add, edit, move or delete tasks and meetings, change settings | Change the page itself |
+| --- | --- | --- | --- |
+| Viewer or Commenter | Yes | No | No |
+| Contributor | Yes | Yes | No |
+| Editor or Owner | Yes | Yes | Yes |
+
+- Give teammates **Contributor** if they work on tasks, and **Viewer** if they only need to follow along.
+- People outside your organization can only make changes as Editors.
+- Everyone needs to be signed in to claude.ai to see the tasks. Anyone who can open the board can also open its recording links.
+
 ## Good to know
 
 - It asks which board to use each time. For a new board it asks for the name and settings, then for the first meeting, which you can skip and add later.
 - Meetings added from a Fathom link keep that link, so anyone who can open the board can play the call. Ask for no recording link to leave it out.
-- Pages start private. Share one from its Share menu, and give people Contributor access if they should move cards.
 - Nothing is sent to Slack by itself. Someone picks a channel and confirms, and it posts from their own Slack account. To disconnect or switch accounts, use the link in the pop-up, which opens claude.ai's connector settings.
 - With The Kiln's `brand-guide` plugin installed, pages use the Kiln brand. Without it, they use a plain default style.

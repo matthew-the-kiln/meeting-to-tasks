@@ -57,10 +57,10 @@ button:disabled{opacity:.45;cursor:default}
 .icon{flex:none;width:44px;height:44px;padding:0;margin:-10px -12px -10px auto;display:grid;place-items:center;border-color:transparent;background:none;color:var(--muted)}
 .icon:hover{color:var(--accent);background:var(--accent-soft)}.icon svg{width:18px;height:18px;fill:currentColor}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:18px 0}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
-#v-edit{margin:0 0 0 -12px}
+#viewer{font-size:14px;line-height:1.5}#viewer h2{font-size:20px;line-height:1.25}#viewer dl,#viewer dd,#viewer dt,#v-notes,#v-steps{font-size:14px;line-height:1.5}#viewer #v-subs h3{font-size:14px}#v-foot{justify-content:flex-end;border-top:1px solid var(--line);padding-top:16px}#v-foot button{font-size:14px;min-width:80px}
 #summary{width:min(720px,calc(100vw - 24px))}#summary[open]{display:grid;gap:14px}
 #s-text{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;height:min(52vh,520px);overflow-y:auto;overflow-wrap:anywhere}
-#s-text p{margin:0 0 10px}#s-text ul{margin:0 0 14px;padding-left:24px}#s-text ul ul{margin:2px 0 6px}
+#s-box{position:relative;min-width:0}#s-box #s-text{padding-right:64px}#s-copybar{position:absolute;top:8px;right:16px;display:flex;align-items:center;gap:6px;pointer-events:none}#s-copy{margin:0;background:var(--panel);pointer-events:auto}#s-copy:hover{background:var(--accent-soft)}#s-copy svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#s-copy .tick,#s-copy.done .sheets{display:none}#s-copy.done .tick{display:inline}#s-copy.done{color:var(--accent)}#s-copied{padding:4px 10px;border-radius:6px;background:var(--accent-soft);font-size:14px}#s-copied:empty{padding:0}#s-slack{display:inline-flex;align-items:center;gap:8px}#s-slack svg{width:17px;height:17px;fill:currentColor}#s-text p{margin:0 0 10px}#s-text ul{margin:0 0 14px;padding-left:24px}#s-text ul ul{margin:2px 0 6px}
 #slack{width:min(520px,calc(100vw - 24px))}#slack section{display:grid;gap:14px;margin:14px 0 18px}.profile{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .profile>div{flex:1;display:grid;overflow-wrap:anywhere}.profile>div span{font-size:14px}.profile a{flex:none;display:grid;align-items:center;min-height:44px}
 #k-avatar{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--accent-soft);color:var(--accent)}
@@ -99,7 +99,7 @@ form{display:grid;gap:14px}form label{display:grid;gap:4px;font-size:14px;color:
 @media(prefers-reduced-motion:reduce){#drawer{transition:none}}
 #d-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px 14px;border-bottom:1px solid var(--line)}#d-head h2{overflow-wrap:anywhere;padding-top:4px}#d-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 24px 40px}
 #d-drop{flex:1;overflow-y:auto;padding:18px 24px}#d-body[hidden],#d-drop[hidden]{display:none}#d-foot{display:flex;flex-wrap:wrap;gap:10px;padding:14px 24px;border-top:1px solid var(--line)}#d-error{flex-basis:100%;margin:0}#d-error[hidden]{display:none}
-#d-delete,#d-confirm{color:light-dark(#9a2a1c,#f3a798)}#d-confirm{border-color:currentColor}#d-tasks{margin:16px 0;border-bottom:1px solid var(--line)}#d-tasks:empty{display:none}
+#d-delete,#d-confirm,#delete{color:light-dark(#9a2a1c,#f3a798)}.bin:not([hidden]){display:inline-flex;align-items:center;gap:8px}.bin svg{width:16px;height:16px;fill:currentColor;flex:none}#d-confirm{border-color:currentColor}#d-tasks{margin:16px 0;border-bottom:1px solid var(--line)}#d-tasks:empty{display:none}
 #drawer #d-tasks label{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:2px 12px;margin:0;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}#drawer #d-tasks input{accent-color:var(--accent);width:18px;height:18px;min-height:0;margin:3px 0 0;grid-row:span 2}#d-tasks b{font:500 16px/1.4 var(--body);overflow-wrap:anywhere}#d-tasks span{grid-column:2}
 .icon.x{margin:-6px -10px 0 0}.icon.x svg,#add svg,#add-meeting svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#d-head .icon.x{margin:0 -8px 0 0}#add,#add-meeting{display:inline-flex;align-items:center;gap:6px;padding-inline:10px 14px}#add svg,#add-meeting svg{width:20px;height:20px}#add-meeting[hidden]{display:none}.modal-head{position:sticky;top:-22px;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:-22px 0 0;padding:22px 0 6px;background:var(--bg)}.modal-head h2{overflow-wrap:anywhere;outline:none}
 .meeting .lead{margin-top:6px}.meeting h4{margin:28px 0 0;font:600 16px/1.4 var(--body)}.meeting .points li{grid-template-columns:56px minmax(0,1fr)}@media(max-width:600px){#d-head,#d-body,#d-drop,#d-foot{padding-inline:16px}}
@@ -116,7 +116,7 @@ form{display:grid;gap:14px}form label{display:grid;gap:4px;font-size:14px;color:
 #setup{display:grid;justify-items:center;gap:14px;padding:72px 16px;text-align:center}#setup[hidden]{display:none}#setup h2{font-size:24px}#setup p{margin:0;color:var(--muted)}#setup .bar{width:180px;height:4px;border-radius:9px;background:var(--line);overflow:hidden}#setup .bar i{display:block;width:40%;height:100%;border-radius:9px;background:var(--accent);animation:slide 1.4s ease-in-out infinite alternate}@keyframes slide{to{transform:translateX(150%)}}@media(prefers-reduced-motion:reduce){#setup .bar i{animation:none;width:100%}}
 .starting [role=tablist],.starting [role=tabpanel],.starting #waiting,.starting #open-settings{display:none}
 #waiting{display:grid;gap:8px;margin-top:20px}#waiting[hidden]{display:none}#waiting>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft)}#waiting p{margin:0;flex:1 1 220px;overflow-wrap:anywhere}
-#v-subs{margin-bottom:20px}#v-subs h3{font:600 16px/1.4 var(--body)}#v-subs[hidden],#f-subs-field[hidden]{display:none}#v-steps label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;padding:10px 2px;cursor:pointer;overflow-wrap:anywhere}#v-steps label+label{border-top:1px solid var(--line)}#v-steps input{width:20px;height:20px;min-height:0;margin:2px 0 0;accent-color:var(--accent)}#v-steps input:checked+span{color:var(--muted);text-decoration:line-through}
+#v-subs{margin-bottom:20px}#v-subs h3{font:600 16px/1.4 var(--body)}#v-subs[hidden],#f-subs-field[hidden]{display:none}#v-steps label{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;align-items:start;padding:10px 2px;cursor:pointer;overflow-wrap:anywhere}#v-steps label+label{border-top:1px solid var(--line)}#v-steps input{width:18px;height:18px;min-height:0;margin:1px 0 0;accent-color:var(--accent)}#v-steps input:checked+span{color:var(--muted);text-decoration:line-through}
 #adder{width:min(760px,calc(100vw - 24px))}#adder form,#a-review{margin-top:14px}#a-review{display:grid;gap:14px}
 #a-transcript{resize:vertical;width:100%}#a-paste summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent)}#a-tasks{display:grid;gap:10px}#adder .found{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}#adder .found-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:500}#adder .found-head>span{flex:1 1 180px}#adder .found-head.onboard{background:var(--warn-soft);color:var(--warn)}
 #adder .fields{display:grid;gap:10px;padding:14px}#adder .fields[hidden],#adder .gist[hidden]{display:none}#adder .gist{padding:12px 14px;color:var(--muted);overflow-wrap:anywhere}#adder .skipped{background:none}.compare:not([hidden]){padding:10px 14px 0}.skipped .compare{padding-bottom:10px}.compare .inline{min-height:32px}
@@ -149,18 +149,18 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:va
 </main>
 <div id="filters" popover="auto" role="dialog" aria-label="Filter tasks"><label>Owner<select id="filter-owner"><option value="">Everyone</option></select></label><label>Client<select id="filter-client"><option value="">All clients</option></select></label><label>Priority<select id="filter-priority"><option value="">Any priority</option></select></label><label>Due date<select id="filter-due"><option value="">Any date</option><option value="late">Overdue</option><option value="week">Next 7 days</option><option value="none">No date</option></select></label><div class="row between"><button type="button" id="f-clear">Clear all</button><button type="button" class="main" id="f-done">Done</button></div></div>
 <div id="menu" popover="auto" role="menu" aria-label="Task options"><button type="button" role="menuitem" id="m-edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7L3 17.2zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg><span>Edit</span></button><button type="button" role="menuitem" id="m-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg><span id="m-delete-text">Delete</span></button></div>
-<dialog id="drawer" aria-labelledby="d-title"><div id="d-head"><h2 id="d-title"></h2><button type="button" class="icon x" id="d-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="d-body" tabindex="-1"></div><div id="d-drop" tabindex="-1" hidden><p id="d-ask"></p><div id="d-tasks"></div><p id="d-stay" class="muted" hidden></p><p class="muted">This can't be undone.</p></div><div id="d-foot"><p id="d-error" class="note" role="alert" hidden></p><button type="button" id="d-delete">Delete meeting</button><button type="button" id="d-keep" hidden>Cancel</button><button type="button" id="d-confirm" hidden></button></div></dialog>
+<dialog id="drawer" aria-labelledby="d-title"><div id="d-head"><h2 id="d-title"></h2><button type="button" class="icon x" id="d-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="d-body" tabindex="-1"></div><div id="d-drop" tabindex="-1" hidden><p id="d-ask"></p><div id="d-tasks"></div><p id="d-stay" class="muted" hidden></p><p class="muted">This can't be undone.</p></div><div id="d-foot"><p id="d-error" class="note" role="alert" hidden></p><button type="button" class="bin" id="d-delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg>Delete meeting</button><button type="button" id="d-keep" hidden>Cancel</button><button type="button" class="bin" id="d-confirm" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg><span id="d-confirm-text"></span></button></div></dialog>
 <dialog id="viewer" aria-labelledby="v-title"><div class="modal-head"><h2 id="v-title" tabindex="-1" autofocus></h2><button type="button" class="icon x" id="v-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <dl><dt>Owner</dt><dd id="v-owner"></dd><dt>Client</dt><dd id="v-clients"></dd><dt>Due</dt><dd id="v-due"></dd><dt>Status</dt><dd><span id="v-status"></span></dd><dt>Priority</dt><dd id="v-priority"></dd><dt id="v-time-label">From</dt><dd id="v-time"></dd></dl>
 <p id="v-notes"></p>
 <section id="v-subs" hidden><div class="saved-head"><h3>Subtasks</h3><span class="label" id="v-count"></span></div><div id="v-steps"></div><p class="note" id="v-error" role="alert" hidden></p></section>
-<div class="row between"><button type="button" class="icon" id="v-edit" aria-label="Edit task" title="Edit task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.2V21h3.8L17.8 9.9l-3.7-3.7L3 17.2zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7L20.7 7z"/></svg></button></div></dialog>
+<div class="row" id="v-foot"><button type="button" id="v-done">Close</button><button type="button" class="main" id="v-edit">Edit</button></div></dialog>
 <dialog id="summary" aria-labelledby="s-title"><div class="modal-head"><h2 id="s-title">Board summary</h2><button type="button" class="icon x" id="s-close" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p class="hint">Edit the text, then copy it or send it to Slack. Changes here don't change the tasks on the board.</p>
 <p class="note" id="s-scope" style="margin:0" hidden></p>
 <div class="row" id="s-tools" role="toolbar" aria-label="Formatting"><button type="button" data-format="bold" aria-label="Bold" title="Bold"><b>B</b></button><button type="button" data-format="italic" aria-label="Italic" title="Italic"><i>I</i></button><button type="button" data-format="insertUnorderedList">Bullets</button></div>
-<div id="s-text" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="s-title" autofocus></div>
-<div class="row between"><button type="button" id="s-reset">Reset from board</button><div class="row"><button type="button" id="s-copy" aria-live="polite">Copy</button><button type="button" class="main" id="s-slack">Send to Slack</button></div></div></dialog>
+<div id="s-box"><div id="s-text" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="s-title" autofocus></div><div id="s-copybar"><span id="s-copied" role="status"></span><button type="button" class="icon" id="s-copy" aria-label="Copy summary" title="Copy"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sheets"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h9a1 1 0 0 1 1 1v1"/></g><path class="tick" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div></div>
+<div class="row between"><button type="button" id="s-reset">Reset from board</button><button type="button" class="main" id="s-slack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>Send to Slack</button></div></dialog>
 <dialog id="slack" aria-labelledby="k-title"><div class="modal-head"><h2 id="k-title">Send to Slack</h2><button type="button" class="icon x" id="k-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="profile" id="k-profile" aria-busy="true"><span id="k-avatar" aria-hidden="true"></span><div role="status"><b id="k-account">Checking your Slack account...</b><span id="k-detail" class="muted"></span></div><a id="k-settings" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener" title="Opens your claude.ai connector settings" hidden>Disconnect</a></div>
 <section id="k-pick"><form id="k-form"><div class="channel-field"><span aria-hidden="true">#</span><input id="k-query" type="search" aria-label="Channel name" placeholder="Type a channel name" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false"></div></form><div id="k-results"></div></section>
@@ -179,7 +179,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:va
 <label>Description<textarea id="f-notes" rows="4" maxlength="2000"></textarea></label>
 <div id="f-subs-field" hidden></div>
 <p class="note" id="form-error" role="alert" hidden></p>
-<div class="row between"><button type="button" id="delete">Delete</button><div class="row"><button type="button" id="cancel">Cancel</button><button class="main" id="save">Save</button></div></div>
+<div class="row between"><button type="button" class="bin" id="delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zM6 9h12l-1 12H7L6 9z"/></svg><span id="delete-text">Delete</span></button><div class="row"><button type="button" id="cancel">Cancel</button><button class="main" id="save">Save</button></div></div>
 </form></dialog>
 <dialog id="settings" aria-labelledby="g-title"><form id="g-form"><div class="modal-head"><h2 id="g-title">Settings</h2><button type="button" class="icon x" id="g-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <p class="hint" style="margin:0">For everyone on this board.</p>
@@ -391,7 +391,7 @@ function fillDrawer(){
 let dropping=false,gone=new Set();
 const CALL_NOTE=/(^|\n\n)From [A-Z][a-z]{2} \d{1,2}, \d{4}: /,STATUS_NAMES={todo:'To do',doing:'In progress',done:'Done',unclear:'Unclear'};
 const dropPicked=()=>[...$('d-tasks').querySelectorAll('input:checked')].map(box=>box.value);
-function dropLabel(){const n=dropPicked().length;$('d-confirm').textContent=n?'Delete meeting and '+n+(n===1?' task':' tasks'):'Delete meeting only'}
+function dropLabel(){const n=dropPicked().length;$('d-confirm-text').textContent=n?'Delete meeting and '+n+(n===1?' task':' tasks'):'Delete meeting only'}
 function askDrop(open){
   $('d-body').hidden=open;$('d-drop').hidden=!open;$('d-delete').hidden=open;$('d-keep').hidden=$('d-confirm').hidden=!open;$('d-error').hidden=true;
   if(!open)return;gone=new Set();
@@ -405,7 +405,7 @@ function askDrop(open){
   dropLabel();$('d-drop').scrollTop=0;$('d-keep').focus()}
 async function dropMeeting(){
   const id=reading,picked=dropPicked(),buttons=['d-keep','d-confirm','d-close'];if(dropping)return;
-  dropping=true;for(const b of buttons)$(b).disabled=true;for(const box of $('d-tasks').querySelectorAll('input'))box.disabled=true;$('d-error').hidden=true;$('d-confirm').textContent='Deleting...';
+  dropping=true;for(const b of buttons)$(b).disabled=true;for(const box of $('d-tasks').querySelectorAll('input'))box.disabled=true;$('d-error').hidden=true;$('d-confirm-text').textContent='Deleting...';
   try{
     for(const task of picked){if(tasks.has(task))await queue(task,()=>db.doc('tasks/'+task).delete());gone.add(task)}
     await db.doc('meetings/'+id).delete();
@@ -479,7 +479,7 @@ function scopeNote(){
 function openSummary(html){
   if(html!=null){$('s-text').innerHTML=html;summaryEdited=true}else if(!summaryEdited){$('s-text').innerHTML=boardMessage();summaryFor=JSON.stringify(activeFilters())}
   scopeNote();
-  $('s-copy').textContent='Copy';$('summary').showModal()}
+  copyShown('',false);$('summary').showModal()}
 $('open-summary').addEventListener('click',()=>openSummary());
 $('s-text').addEventListener('input',()=>{summaryEdited=true});
 $('s-text').addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))});
@@ -487,9 +487,10 @@ $('s-tools').addEventListener('pointerdown',e=>e.preventDefault());
 $('s-tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('s-text').focus();document.execCommand(b.dataset.format)}});
 $('s-reset').addEventListener('click',()=>{$('s-text').innerHTML=boardMessage();summaryEdited=false;summaryFor=JSON.stringify(activeFilters());scopeNote()});
 $('s-close').addEventListener('click',()=>$('summary').close());
+const copyShown=(text,done)=>{$('s-copied').textContent=text;$('s-copy').classList.toggle('done',done)};
 $('s-copy').addEventListener('click',async()=>{
-  const ok=await copySummary();$('s-copy').textContent=copyResult(ok);clearTimeout(copyTimer);
-  copyTimer=setTimeout(()=>{$('s-copy').textContent='Copy'},2500)});
+  const ok=await copySummary();copyShown(copyResult(ok),ok);clearTimeout(copyTimer);
+  copyTimer=setTimeout(()=>copyShown('',false),2500)});
 const SLACK='Slack',FIND='slack_search_channels',POST='slack_send_message',PROFILE='slack_read_user_profile',CHANNEL_ID=/^[CG][A-Z0-9]{7,}$/;
 const slackReady=window.claude&&window.claude.use?window.claude.use('mcp').catch(()=>null):Promise.resolve(null);
 let channel=null,sending=false,searchRun=0,searchTimer=0,browsed=null,lastUsed=null,accountRun=0;
@@ -661,7 +662,7 @@ const editorSteps=stepsEditor($('f-subs-field'));editorSteps.caption('Subtasks')
 function openEditor(id,draft){
   if(!db)return;
   editing=id;armed=false;const t=draft||tasks.get(id)||{};
-  $('editor-title').textContent=id?'Edit task':'Add task';$('delete').hidden=!id;$('delete').textContent='Delete';$('form-error').hidden=true;
+  $('editor-title').textContent=id?'Edit task':'Add task';$('delete').hidden=!id;$('delete-text').textContent='Delete';$('form-error').hidden=true;
   for(const k of ['title','owner','due','notes'])$('f-'+k).value=t[k]||'';
   $('f-subs-field').hidden=!config.subtasks;editorSteps.set(subsOf(t).map(x=>x.title));$('f-clients').value=clientsOf(t).join(', ');$('f-status').value=statusOf(t);$('f-priority').value=priorityOf(t);
   if(!$('editor').open)$('editor').showModal()}
@@ -680,11 +681,11 @@ $('form').addEventListener('submit',e=>{
     if('due' in change)change.dueText='';
     return Object.keys(change).length?queue(id,()=>db.doc('tasks/'+id).update(change)):Promise.resolve()})});
 $('delete').addEventListener('click',()=>{
-  if(!armed){armed=true;$('delete').textContent='Delete for good?';return}
+  if(!armed){armed=true;$('delete-text').textContent='Delete for good?';return}
   const id=editing;submit(()=>queue(id,()=>db.doc('tasks/'+id).delete()))});
 for(const [key,name] of STATUSES){const o=make('option','',name);o.value=key;$('f-status').append(o)}
 for(const [key,name] of PRIORITIES){const o=make('option','',name);o.value=key;$('f-priority').append(o)}
-$('v-close').addEventListener('click',()=>$('viewer').close());
+for(const id of ['v-close','v-done'])$(id).addEventListener('click',()=>$('viewer').close());
 $('v-edit').addEventListener('click',()=>{$('viewer').close();openEditor(viewing)});
 $('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))$('viewer').close()});
 $('cancel').addEventListener('click',()=>$('editor').close());
