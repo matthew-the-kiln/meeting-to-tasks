@@ -7,7 +7,7 @@ Give it a Fathom share link, a transcript file or pasted text. It lists the task
 - a board: Unclear, To do, In progress and Done
 - a client tag on each task, with filters for client and owner
 - a separate meeting log tab, where each meeting opens to its summary and timed key notes
-- an Add meeting button: paste a Fathom link and its transcript, check the suggested tasks, and add them without leaving the page
+- an Add meeting button: paste a Fathom link, check the suggested tasks, and add them without leaving the page (needs Fathom connected on claude.ai, or paste the transcript)
 - a **Board summary** you can edit, copy, or send to a Slack channel you pick
 
 ## Install

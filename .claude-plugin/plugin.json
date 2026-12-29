@@ -1,6 +1,6 @@
 {
   "name": "meeting-to-tasks",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Turn a meeting into assigned tasks on a shared board, with a recap you can edit and send to Slack.",
   "author": { "name": "Matthew Lubi" }
 }
