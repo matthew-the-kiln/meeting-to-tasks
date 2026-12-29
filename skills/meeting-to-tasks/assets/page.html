@@ -76,9 +76,12 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:18p
 #a-busy{display:grid;justify-items:center;gap:6px;padding:28px 0 8px;text-align:center}#a-stage{font:500 22px/1.3 var(--display)}
 .wave{display:flex;align-items:center;gap:4px;height:72px;margin-bottom:10px}.wave i{width:4px;height:100%;border-radius:4px;background:var(--accent);transform:scaleY(.12);animation:wave 1.5s ease-in-out calc(var(--n)*-.11s) infinite}
 @keyframes wave{0%,100%{transform:scaleY(.12);opacity:.35}50%{transform:scaleY(calc(.45 + .55*sin(var(--n)*.9)*sin(var(--n)*.9)));opacity:1}}
-#a-live{list-style:none;margin:14px 0 0;padding:0;width:100%;max-height:230px;overflow-y:auto;display:grid;gap:8px;text-align:start}#a-live li{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;background:var(--panel);padding:10px 14px;overflow-wrap:anywhere;animation:land .45s cubic-bezier(.2,.9,.3,1.2)}
-@keyframes land{from{opacity:0;transform:translateY(14px) scale(.97)}}
-@media(prefers-reduced-motion:reduce){.wave i{animation:none;transform:scaleY(.4)}#a-live li{animation:none}}
+#a-live,#a-saved{list-style:none;margin:14px 0 0;padding:0;width:100%;max-height:260px;overflow-y:auto;text-align:start}#a-live li,#a-saved li{padding:9px 2px;overflow-wrap:anywhere}#a-live li+li,#a-saved li+li{border-top:1px solid var(--line)}#a-live li{animation:land .5s ease-out}
+#a-saving{padding:20px 0 8px}#a-saving h3{font:500 22px/1.3 var(--display)}#a-bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:14px 0 6px}#a-bar i{display:block;height:100%;border-radius:6px;background:var(--accent);transform-origin:left;transform:scaleX(0);transition:transform .35s ease-out}
+#a-saved li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;color:var(--muted);transition:color .3s}#a-saved li.in{color:var(--ink)}#a-saved svg{width:22px;height:22px;margin-top:1px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#a-saved circle{stroke:var(--line);transition:stroke .3s,fill .3s}#a-saved path{stroke:var(--on-accent);stroke-dasharray:16;stroke-dashoffset:16;transition:stroke-dashoffset .3s .1s}
+#a-saved .in circle{stroke:var(--accent);fill:var(--accent)}#a-saved .in path{stroke-dashoffset:0}
+@keyframes land{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.wave i{animation:none;transform:scaleY(.4)}#a-live li{animation:none}#a-bar i,#a-saved *{transition:none}}
 .inline{display:inline;min-height:0;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600}
 [hidden]{display:none!important}
 .points{list-style:none;margin:12px 0 0;padding:0}
@@ -153,6 +156,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:va
 <details id="a-paste"><summary>Paste the transcript instead</summary><p class="hint" style="margin:8px 0">Use this if Fathom isn't connected or the call isn't in your account. <a id="a-open" target="_blank" rel="noopener" hidden>Open the recording</a><span id="a-open-text">Open the recording</span> and copy its transcript.</p>
 <label>Transcript<textarea id="a-transcript" rows="9" placeholder="Paste the transcript here"></textarea></label><label style="margin-top:14px">Meeting date<input id="a-date" type="date"></label></details></form>
 <div id="a-busy" hidden><div class="wave" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i><i style="--n:16"></i><i style="--n:17"></i><i style="--n:18"></i><i style="--n:19"></i><i style="--n:20"></i><i style="--n:21"></i><i style="--n:22"></i><i style="--n:23"></i><i style="--n:24"></i><i style="--n:25"></i><i style="--n:26"></i><i style="--n:27"></i></div><p id="a-stage" role="status"></p><p id="a-tally" class="muted"></p><ul id="a-live"></ul></div>
+<div id="a-saving" hidden><h3 id="a-saving-title" role="status"></h3><div id="a-bar" aria-hidden="true"><i></i></div><p id="a-saving-count" class="muted"></p><ul id="a-saved"></ul></div>
 <div id="a-review" hidden><label id="a-day-field">Meeting date<input id="a-day" type="date" required></label><p id="a-day-text" class="muted"></p><label>Summary<textarea id="a-tldr" rows="3" maxlength="1200"></textarea></label><p id="a-counts" class="muted"></p><div id="a-tasks"></div><p class="note" id="a-link-note">Everyone who can open this board will be able to play the recording and read these notes.</p></div>
 <p class="note" id="a-status" role="status" style="margin:14px 0 0" hidden></p>
 <div class="row between" style="margin-top:16px"><button type="button" id="a-back">Back</button><div class="row"><button type="button" id="a-close">Cancel</button><button type="button" class="main" id="a-go">Find tasks</button></div></div></dialog>
@@ -540,9 +544,9 @@ const cleanLink=value=>{const m=String(value||'').match(/https:\/\/fathom\.video
 const adderNote=message=>{$('a-status').textContent=message||'';$('a-status').hidden=!message};
 function adderStep(step){
   stepName=step;const busy=step==='busy';
-  $('a-form').hidden=step!=='form';$('a-busy').hidden=!busy;if(busy){$('a-live').replaceChildren();$('a-tally').textContent=''}$('a-review').hidden=step!=='review';$('a-back').hidden=step!=='review';
+  $('a-form').hidden=step!=='form';$('a-busy').hidden=!busy;$('a-saving').hidden=step!=='saving';if(busy){$('a-live').replaceChildren();$('a-tally').textContent=''}$('a-review').hidden=step!=='review';$('a-back').hidden=step!=='review';
   for(const el of $('a-form').elements)el.disabled=busy;
-  $('a-go').disabled=busy;$('a-go').textContent=step==='review'?'Add to board':busy?'Reading...':'Find tasks';$('a-close').textContent=busy?'Stop':'Cancel'}
+  $('a-go').disabled=busy;$('a-go').textContent=step==='saving'?'Adding...':step==='review'?'Add to board':busy?'Reading...':'Find tasks';$('a-close').textContent=busy?'Stop':'Cancel'}
 function linkChanged(){
   const link=cleanLink($('a-link').value);$('a-open').hidden=!link;$('a-open-text').hidden=!!link;if(link)$('a-open').href=link}
 function readHeader(){
@@ -687,19 +691,31 @@ async function findTasks(){
     adderNote('');showReview()
   }catch(e){if(asking!==run)return;adderStep('form');adderNote(e&&e.code==='cancelled'?'':askError(e))}
   asking=null}
+function showSaving(rows){
+  const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',items=new Map();
+  $('a-saved').replaceChildren(...rows.map(([id,label])=>{const li=make('li');li.innerHTML=tick;li.append(make('span','',label));items.set(id,li);return li}));
+  const update=()=>{
+    const done=rows.filter(([id])=>found.saved.has(id)).length;
+    for(const [id,li] of items)if(found.saved.has(id)&&!li.classList.contains('in')){li.classList.add('in');li.scrollIntoView({block:'nearest'})}
+    $('a-bar').firstChild.style.transform='scaleX('+done/rows.length+')';$('a-saving-count').textContent=done+' of '+rows.length;
+    $('a-saving-title').textContent=done===rows.length?'Added to the board':'Adding to the board'};
+  adderStep('saving');update();return update}
 async function addFound(){
   if(adding||!$('a-day').reportValidity())return;if(!found.id)found.date=$('a-day').value;const chosen=found.tasks.map(t=>({...t,...t.read()})).filter(t=>t.pick&&t.title);
   if(!found.id){let id=found.date,n=2;while(meetings.has(id))id=found.date+'-'+n++;found.id=id;found.saved=new Set();found.order=Math.max(0,...[...tasks.values()].map(orderOf).filter(n=>n<1e9))}
-  adding=true;for(const id of ['a-go','a-back','a-close'])$(id).disabled=true;adderNote('Adding...');
+  adding=true;for(const id of ['a-go','a-back','a-close'])$(id).disabled=true;adderNote('');
+  const idOf=t=>'m'+found.id+'-'+String(found.tasks.findIndex(f=>f.read===t.read)+1).padStart(2,'0'),saved=showSaving([['meeting','Summary and key notes'],...chosen.map(t=>[idOf(t),t.title])]);
+  for(const id of ['a-go','a-back','a-close'])$(id).disabled=true;
   try{
     const {date,title,minutes,recording_url,context,attendees,key_points}=found;
-    if(!found.saved.has('meeting')){await db.doc('meetings/'+found.id).set({date,title,minutes,recording_url,tldr:$('a-tldr').value.trim(),context,attendees,key_points});found.saved.add('meeting')}
+    if(!found.saved.has('meeting')){await db.doc('meetings/'+found.id).set({date,title,minutes,recording_url,tldr:$('a-tldr').value.trim(),context,attendees,key_points});found.saved.add('meeting');saved()}
     for(const t of chosen){
       const n=found.tasks.findIndex(f=>f.read===t.read)+1,id='m'+found.id+'-'+String(n).padStart(2,'0');if(found.saved.has(id))continue;
-      await db.doc('tasks/'+id).set({title:t.title,owner:t.owner,clients:t.clients,due:t.due,dueText:t.due===found.tasks[n-1].due?t.dueText:'',status:t.status,priority:t.priority,timestamp:t.timestamp,meeting:found.id,notes:t.notes,order:found.order+n});found.saved.add(id)}
+      await db.doc('tasks/'+id).set({title:t.title,owner:t.owner,clients:t.clients,due:t.due,dueText:t.due===found.tasks[n-1].due?t.dueText:'',status:t.status,priority:t.priority,timestamp:t.timestamp,meeting:found.id,notes:t.notes,order:found.order+n});found.saved.add(id);saved()}
+    await new Promise(r=>setTimeout(r,900));
     found=null;for(const id of ['a-link','a-date','a-transcript'])$(id).value='';linkChanged();adderNote('');adderStep('form');$('adder').close();
     note('Added the meeting and '+chosen.length+(chosen.length===1?' task.':' tasks.'));showTab('tasks')
-  }catch(e){adderNote((found.saved.size?'Only part of it was added. Choose Add to board again to add the rest. ':'')+saveFailed(e))}
+  }catch(e){adderStep('review');adderNote((found.saved.size?'Only part of it was added. Choose Add to board again to add the rest. ':'')+saveFailed(e))}
   adding=false;for(const id of ['a-go','a-back','a-close'])$(id).disabled=false;if(found&&found.saved&&found.saved.size)$('a-back').disabled=true}
 $('add-meeting').addEventListener('click',()=>{linkChanged();if(!found){adderStep('form');adderNote('')}$('adder').showModal()});
 $('a-link').addEventListener('input',linkChanged);$('a-transcript').addEventListener('input',readHeader);
