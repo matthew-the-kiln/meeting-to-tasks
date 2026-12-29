@@ -2,7 +2,7 @@
 
 A Claude Code skill that turns meetings into tasks on one ongoing board.
 
-Give it a Fathom share link, a transcript file or pasted text. It lists the tasks with a suggested owner for each, waits for you to confirm, then adds them to a board page on claude.ai with:
+Give it a Fathom share link, a transcript file or pasted text. It opens a board page on claude.ai where you review the tasks and their suggested owners before they are added. The board has:
 
 - a board: Unclear, To do, In progress and Done
 - a client tag on each task, with filters for client and owner
@@ -33,7 +33,7 @@ Or just ask: "turn this call into tasks".
 
 ## Good to know
 
-- The first time, it asks what to name the board. Later meetings in the same series are added to that board. Say so if you want a separate one.
+- It asks which board to use each time. For a new board it asks for the name and settings, then for the first meeting, which you can skip and add later.
 - Meetings added from a Fathom link keep that link, so anyone who can open the board can play the call. Ask for no recording link to leave it out.
 - Pages start private. Share one from its Share menu, and give people Contributor access if they should move cards.
 - Nothing is sent to Slack by itself. Someone picks a channel and confirms, and it posts from their own Slack account. To disconnect or switch accounts, use the link in the pop-up, which opens claude.ai's connector settings.
