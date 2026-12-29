@@ -36,7 +36,7 @@ def time_cell(stamp):
         return '<span class="time"></span>'
     if not recording:
         return f'<span class="time">{esc(stamp)}</span>'
-    return f'<a class="time" href="{esc(recording)}?timestamp={seconds(stamp)}">{esc(stamp)}</a>'
+    return f'<a class="time" href="{esc(recording)}?timestamp={seconds(stamp)}" target="_blank" rel="noopener">{esc(stamp)}</a>'
 
 
 title, phrase = data["title"], data["date"]
@@ -55,11 +55,14 @@ else:
 points = "".join(
     f'<li>{time_cell(p.get("timestamp"))}<div><span class="label">{esc(p["type"])}</span><h3>{esc(p["headline"])}</h3><p class="muted">{esc(p["detail"])}</p></div></li>'
     for p in sorted(data["key_points"], key=lambda p: seconds(p.get("timestamp") or "0")))
+kicker = f'<span class="label">{esc(data.get("kicker"))}</span>'
+if recording:
+    text = " · ".join(filter(None, [esc(data.get("kicker")), "Recording"]))
+    kicker = f'<a class="label" href="{esc(recording)}" target="_blank" rel="noopener">{text}</a>'
 values = {
     "PAGE_TITLE": esc(f"{title}, {phrase}"), "FONTS": esc(fonts), "SKIN": skin, "BRAND_TOP": brand_top, "LOGO": logo,
-    "KICKER": esc(data.get("kicker")), "HEADLINE": f"{esc(title)}, {mark}", "TLDR": esc(data["tldr"]),
+    "KICKER": kicker, "HEADLINE": f"{esc(title)}, {mark}", "TLDR": esc(data["tldr"]),
     "CONTEXT": esc(data["context"]), "ATTENDEES": esc(", ".join(data.get("attendees", []))),
-    "RECORDING": f' · <a href="{esc(recording)}">Open the recording</a>' if recording else "",
     "KEY_POINTS": points, "FOOTER": esc(data.get("footer")),
 }
 page = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: values[m.group(1)], (ASSETS / "page.html").read_text())

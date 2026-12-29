@@ -11,7 +11,7 @@ body{margin:0;color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
 .wrap{max-width:1320px;margin:auto;padding:24px 16px 64px;display:grid;gap:36px}
 @media(min-width:760px){.wrap{padding-inline:40px}}
 .top,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.top,.between{justify-content:space-between}
-.label{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.label{font-family:var(--mono);font-size:13px;color:var(--muted)}a.label{color:var(--accent);display:inline-flex;align-items:center;min-height:44px}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 h1{font-size:clamp(30px,4.2vw,46px);line-height:1.1;letter-spacing:-.02em;font-weight:500;margin:20px 0 0}
 h1 em{white-space:normal}h2{font-size:28px;font-weight:500}h3{font-size:18px;font-weight:600}
@@ -85,7 +85,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:va
 {{BRAND_TOP}}
 <main class="wrap">
 <header>
-<div class="top">{{LOGO}}<span class="label">{{KICKER}}</span></div>
+<div class="top">{{LOGO}}{{KICKER}}</div>
 <h1>{{HEADLINE}}</h1>
 </header>
 <section aria-labelledby="board-title">
@@ -96,7 +96,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:va
 </section>
 <section aria-labelledby="summary-title"><h2 id="summary-title">Quick summary</h2>
 <p class="lead">{{TLDR}}</p><p class="context">{{CONTEXT}}</p>
-<p class="muted" style="margin-top:12px">{{ATTENDEES}}{{RECORDING}}</p></section>
+<p class="muted" style="margin-top:12px">{{ATTENDEES}}</p></section>
 <section aria-labelledby="points-title"><h2 id="points-title">Key points</h2>
 <ol class="points">{{KEY_POINTS}}</ol></section>
 <footer>{{FOOTER}}</footer>
