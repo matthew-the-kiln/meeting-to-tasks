@@ -1,1 +1,5 @@
-{"slack_channel_name": "", "slack_channel_id": ""}
+{
+  "slack_channel_name": "",
+  "slack_channel_id": "",
+  "timezone": "America/New_York"
+}
