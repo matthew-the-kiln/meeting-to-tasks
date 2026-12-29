@@ -546,7 +546,7 @@ function readHeader(){
     if(m){const now=new Date(),day=new Date(m[1]+' '+m[2]+', '+now.getFullYear());if(day>now)day.setFullYear(day.getFullYear()-1);
       $('a-date').value=day.getFullYear()+'-'+String(day.getMonth()+1).padStart(2,'0')+'-'+String(day.getDate()).padStart(2,'0')}}}
 const FATHOM='Fathom',WHOAMI='get_identity',BY_URL='get_recording_by_url',TRANSCRIPT='get_meeting_transcript';
-const fathomError=e=>({no_connectors:"Fathom isn't available in this view.",server_not_connected:"Fathom isn't connected. Connect it in claude.ai Settings, Connectors, then try again.",needs_reauth:'Fathom needs you to sign in again: claude.ai Settings, Connectors.',selection_required:'You have more than one Fathom connector. Choose one when claude.ai asks, then try again.',not_in_manifest:"Fathom isn't allowed for this page. Reload the page, then choose Allow.",approval_required:'Fathom needs your approval. Try again and choose Allow.',blocked_by_policy:"This Fathom action isn't available to you.",rate_limited:'Too many tries. Wait a moment, then try again.',response_too_large:'This transcript is too large for the page to load.',tool_error:"Fathom couldn't open this call. It may not be in your account. Fathom said: "+String(e&&e.message||'nothing').slice(0,200).replace(/[.\s]*$/,'.')})[e&&e.code]||"Couldn't read this call from Fathom. Reason: "+(e&&(e.detail||e.code)||'unknown')+'.';
+const fathomError=e=>({no_connectors:"Fathom isn't available in this view.",server_not_connected:"Fathom isn't connected. Connect it in claude.ai Settings, Connectors, then try again.",needs_reauth:'Fathom needs you to sign in again: claude.ai Settings, Connectors.',selection_required:'You have more than one Fathom connector. Choose one when claude.ai asks, then try again.',not_in_manifest:"Fathom isn't allowed for this page. Reload the page, then choose Allow.",approval_required:'Fathom needs your approval. Try again and choose Allow.',blocked_by_policy:"This Fathom action isn't available to you.",rate_limited:'Too many tries. Wait a moment, then try again.',response_too_large:'This transcript is too large for the page to load.',tool_error:"Fathom says your account can't open this call"+(e&&e.account?'. The page is connected to Fathom as '+e.account:'')+'. Ask whoever recorded it to share it with you in Fathom, or paste the transcript here. Fathom said: '+String(e&&e.message||'nothing').slice(0,200).replace(/[.\s]*$/,'.')})[e&&e.code]||"Couldn't read this call from Fathom. Reason: "+(e&&(e.detail||e.code)||'unknown')+'.';
 const blocksOf=result=>[...(result.structuredContent?[result.structuredContent]:[]),...(result.content||[]).filter(b=>b.type==='text').map(b=>{try{return JSON.parse(b.text)}catch(e){return b.text}})];
 function valueNamed(value,test,depth=0){
   if(depth>6||value==null)return null;
@@ -566,7 +566,13 @@ const typed=(schema,name,value)=>{const type=schema.properties[name].type;return
 async function readFathom(link,signal){
   const mcp=await slackReady;if(!mcp)throw {code:'no_connectors'};
   const schemaFor=async tool=>(await mcp.describeTool(FATHOM,tool)).inputSchema||{};
-  const call=(tool,input)=>mcp.callTool(FATHOM,tool,input,{cache:false,signal});
+  const send=(tool,input)=>mcp.callTool(FATHOM,tool,input,{cache:false,signal});
+  const account=async()=>{try{const reply=await send(WHOAMI,{}),mail=rawText(reply).match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/);return mail?mail[0]:''}catch(e){return ''}};
+  const call=async(tool,input)=>{
+    let problem;
+    try{const reply=await send(tool,input),said=rawText(reply).trim();if(said.length>600||!/^["{\s]*error\b/i.test(said))return reply;problem={code:'tool_error',message:said.replace(/^error:\s*/i,'')}}
+    catch(e){if(!e||e.code!=='tool_error')throw e;problem={code:e.code,message:e.message}}
+    if(tool!==WHOAMI)problem.account=await account();throw problem};
   let find;try{find=await schemaFor(BY_URL)}catch(e){await call(WHOAMI,{});find=await schemaFor(BY_URL)}
   const linkField=namesIn(find).find(n=>/url|link/i.test(n));if(!linkField)throw {code:'inputs',detail:'unexpected inputs for '+BY_URL+' ('+namesIn(find).join(', ')+')'};
   const reply=await call(BY_URL,{[linkField]:link}),recording=blocksOf(reply),raw=rawText(reply),read=await schemaFor(TRANSCRIPT),input={};
@@ -646,7 +652,7 @@ async function findTasks(){
   if(transcript&&transcript.length<200)return adderNote('That looks too short to be a transcript. Paste the whole text, not only the link.');
   const logged=[...meetings.values()].find(m=>link&&m.recording_url===link);if(logged)return adderNote('This recording is already in the log, under '+meetingDay(logged)+'.');
   const run=asking=new AbortController();adderStep('busy');
-  const pasteInstead=message=>{asking=null;adderStep('form');$('a-paste').open=true;adderNote(message+' You can also paste the transcript.')};
+  const pasteInstead=message=>{asking=null;adderStep('form');$('a-paste').open=true;adderNote(message+(/paste the transcript/.test(message)?'':' You can also paste the transcript.'))};
   if(!transcript){
     adderNote('Getting the call from Fathom...');
     try{const call=await readFathom(link,run.signal);if(asking!==run)return;transcript=call.transcript.trim();rough=!day;day=day||call.day}
