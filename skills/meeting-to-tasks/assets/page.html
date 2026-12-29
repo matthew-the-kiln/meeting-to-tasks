@@ -89,7 +89,7 @@ form{display:grid;gap:14px}form label{display:grid;gap:4px;font-size:14px;color:
 [role=tablist]{display:flex;gap:4px;border-bottom:1px solid var(--line)}[role=tab]{border:0;background:none;border-radius:0;padding:8px 16px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
 [role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}[role=tab]:hover{color:var(--ink)}
 .tag{font-size:13px;line-height:20px;padding:1px 9px;border-radius:6px;border:1px solid var(--accent);color:var(--accent);overflow-wrap:anywhere}#filter-client{min-width:140px;max-width:220px}
-#adder{width:min(760px,calc(100vw - 24px))}#adder form,#a-review{margin-top:14px}#a-review{display:grid;gap:14px}#adder .pair{display:grid;gap:14px}@media(min-width:600px){#adder .pair{grid-template-columns:1fr 1fr}}
+#adder{width:min(760px,calc(100vw - 24px))}#adder form,#a-review{margin-top:14px}#a-review{display:grid;gap:14px}
 #a-transcript{resize:vertical;width:100%}#a-paste summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent)}#a-tasks{display:grid;gap:10px}#adder .found{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel)}
 #adder .found input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:12px 0 0;padding:0;accent-color:var(--accent)}#adder .found>div{display:grid;gap:10px}#adder .trio{display:grid;gap:10px}@media(min-width:600px){#adder .trio{grid-template-columns:1fr 1fr 1fr}}
 #adder label:not(.check){display:grid;gap:4px;font-size:14px;color:var(--muted)}#adder .found input,#adder .found textarea,#adder .found select{width:100%;background-color:var(--bg)}#adder .note{margin:0}
@@ -143,10 +143,10 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:va
 </form></dialog>
 <dialog id="adder" aria-labelledby="a-title"><h2 id="a-title">Add meeting</h2>
 <form id="a-form"><p class="hint" style="margin:0">Paste a Fathom link. Claude reads the call and suggests tasks, and nothing is added until you check them. It uses your own Fathom connector and Claude usage.</p>
-<div class="pair"><label>Fathom link<input id="a-link" type="url" inputmode="url" placeholder="https://fathom.video/share/..." autocomplete="off"></label><label>Meeting date (filled in from Fathom if empty)<input id="a-date" type="date"></label></div>
+<label>Fathom link<input id="a-link" type="url" inputmode="url" placeholder="https://fathom.video/share/..." autocomplete="off"></label>
 <details id="a-paste"><summary>Paste the transcript instead</summary><p class="hint" style="margin:8px 0">Use this if Fathom isn't connected or the call isn't in your account. <a id="a-open" target="_blank" rel="noopener" hidden>Open the recording</a><span id="a-open-text">Open the recording</span> and copy its transcript.</p>
-<label>Transcript<textarea id="a-transcript" rows="9" placeholder="Paste the transcript here"></textarea></label></details></form>
-<div id="a-review" hidden><label>Meeting date<input id="a-day" type="date" required></label><label>Summary<textarea id="a-tldr" rows="3" maxlength="1200"></textarea></label><p id="a-counts" class="muted"></p><div id="a-tasks"></div><p class="note" id="a-link-note">Everyone who can open this board will be able to play the recording and read these notes.</p></div>
+<label>Transcript<textarea id="a-transcript" rows="9" placeholder="Paste the transcript here"></textarea></label><label style="margin-top:14px">Meeting date<input id="a-date" type="date"></label></details></form>
+<div id="a-review" hidden><label id="a-day-field">Meeting date<input id="a-day" type="date" required></label><p id="a-day-text" class="muted"></p><label>Summary<textarea id="a-tldr" rows="3" maxlength="1200"></textarea></label><p id="a-counts" class="muted"></p><div id="a-tasks"></div><p class="note" id="a-link-note">Everyone who can open this board will be able to play the recording and read these notes.</p></div>
 <p class="note" id="a-status" role="status" style="margin:14px 0 0" hidden></p>
 <div class="row between" style="margin-top:16px"><button type="button" id="a-back">Back</button><div class="row"><button type="button" id="a-close">Cancel</button><button type="button" class="main" id="a-go">Find tasks</button></div></div></dialog>
 <script>{
@@ -611,7 +611,7 @@ const askError=e=>({not_granted:'Claude needs your permission to read the call. 
 function field(label,el){const box=make('label','',label);box.append(el);return box}
 function inputFor(value,max,type){const el=make('input');el.type=type||'text';if(max)el.maxLength=max;el.value=value;return el}
 function showReview(){
-  $('a-day').value=found.date;$('a-tldr').value=found.tldr;$('a-link-note').hidden=false;
+  $('a-day').value=found.date;$('a-day-field').hidden=found.auto;$('a-day-text').hidden=!found.auto;$('a-day-text').textContent='Meeting on '+meetingDay(found);$('a-tldr').value=found.tldr;$('a-link-note').hidden=false;
   $('a-link-note').textContent=found.recording_url?'Everyone who can open this board will be able to play the recording and read these notes.':'Everyone who can open this board will be able to read these notes.';
   $('a-tasks').replaceChildren(...found.tasks.map(t=>{
     const row=make('div','found'),body=make('div'),trio=make('div','trio'),pick=inputFor('',0,'checkbox'),title=make('textarea'),same=tasks.get(t.same_as);
@@ -632,9 +632,10 @@ function tidy(answer,day,link){
     tasks:list(a.tasks).slice(0,40).map(t=>({title:text(t.title,300),owner:text(t.owner,80),clients:parseClients((Array.isArray(t.clients)?t.clients:[]).filter(c=>typeof c==='string').map(c=>c.replace(/,/g,' ')).join(',')),due:isDay(t.due)?t.due:'',dueText:text(t.dueText,120),priority:priorityOf(t),unclear:t.unclear===true,timestamp:stampOf(t.timestamp),notes:text(t.notes,2000),same_as:text(t.same_as,80)})).filter(t=>t.title)}}
 async function findTasks(){
   adderNote('');if(!$('a-form').reportValidity())return;
-  const entered=$('a-link').value.trim(),link=cleanLink(entered);let rough=false,day=$('a-date').value,transcript=$('a-transcript').value.trim();
+  const entered=$('a-link').value.trim(),link=cleanLink(entered);let rough=false,day=$('a-paste').open||$('a-transcript').value.trim()?$('a-date').value:'',transcript=$('a-transcript').value.trim();
   if(entered&&!link)return adderNote('Use a Fathom share link that starts with https://fathom.video/share/, or leave it empty and paste the transcript.');
   if(!link&&!transcript)return adderNote('Paste a Fathom link first.');
+  if(transcript)$('a-paste').open=true;
   if(transcript&&!day)return adderNote('Choose the meeting date.');
   if(transcript&&transcript.length<200)return adderNote('That looks too short to be a transcript. Paste the whole text, not only the link.');
   const logged=[...meetings.values()].find(m=>link&&m.recording_url===link);if(logged)return adderNote('This recording is already in the log, under '+meetingDay(logged)+'.');
@@ -645,13 +646,13 @@ async function findTasks(){
     try{const call=await readFathom(link,run.signal);if(asking!==run)return;transcript=call.transcript.trim();rough=!day;day=day||call.day}
     catch(e){if(asking!==run)return;return pasteInstead(fathomError(e))}
     if(transcript.length<200)return pasteInstead('Fathom returned no transcript for this call.');
-    if(!day){asking=null;adderStep('form');return adderNote("Fathom didn't give a date for this call. Choose the meeting date, then try again.")}
+    if(!day){asking=null;adderStep('form');$('a-paste').open=true;return adderNote("Fathom didn't give a date for this call. Choose the meeting date, then try again.")}
   }
   adderNote('Claude is reading the call. This can take a minute or two.');
   try{
     const answer=await ask.json(promptFor(transcript,day,rough),{signal:run.signal});if(asking!==run)return;
     const spoken=answer&&isDay(answer.date)?answer.date:'',near=rough&&spoken&&Math.abs(new Date(spoken)-new Date(day))<=864e5;
-    found=tidy(answer,near?spoken:day,link);if(!found.tldr&&!found.tasks.length)throw {code:'invalid_json'};
+    found=tidy(answer,near?spoken:day,link);found.auto=rough;if(!found.tldr&&!found.tasks.length)throw {code:'invalid_json'};
     adderNote('');showReview()
   }catch(e){if(asking!==run)return;adderStep('form');adderNote(e&&e.code==='cancelled'?'':askError(e))}
   asking=null}
