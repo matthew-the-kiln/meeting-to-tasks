@@ -158,9 +158,8 @@ const tasks=new Map(),meetings=new Map(),logRows=new Map(),cards=new Map(),colum
 let db=null,editing=null,viewing=null,armed=false,loaded=false,tasksReady=false,meetingsReady=false;
 const note=text=>{$('note').textContent=text||'';$('note').hidden=!text};
 function emptyNote(){
-  if($('add-meeting').hidden)return note('No tasks yet. Use Add task to create one.');
-  const link=make('button','inline','import a meeting');link.type='button';link.addEventListener('click',()=>$('add-meeting').click());
-  note('No tasks yet. Use Add task or ');$('note').append(link,'.')}
+  const link=(label,target)=>{const b=make('button','inline',label);b.type='button';b.addEventListener('click',()=>$(target).click());return b};
+  note('No tasks yet. ');$('note').append(link('Add a task','add'),...($('add-meeting').hidden?[]:[' or ',link('import a meeting','add-meeting')]),'.')}
 const statusOf=t=>STATUSES.some(s=>s[0]===t.status)?t.status:'todo';
 const priorityOf=t=>PRIORITIES.some(p=>p[0]===t.priority)?t.priority:'medium';
 const rankOf=t=>({high:0,medium:1,low:2})[priorityOf(t)];
