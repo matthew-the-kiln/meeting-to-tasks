@@ -61,7 +61,12 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:18p
 #summary{width:min(720px,calc(100vw - 24px))}#summary[open]{display:grid;gap:14px}
 #s-text{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;height:min(52vh,520px);overflow-y:auto;overflow-wrap:anywhere}
 #s-text p{margin:0 0 10px}#s-text ul{margin:0 0 14px;padding-left:24px}#s-text ul ul{margin:2px 0 6px}
-#slack{width:min(520px,calc(100vw - 24px))}#slack section{display:grid;gap:14px;margin:14px 0 18px}.channel-field{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}.channel-field:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+#slack{width:min(520px,calc(100vw - 24px))}#slack section{display:grid;gap:14px;margin:14px 0 18px}.profile{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.profile>div{flex:1;display:grid;overflow-wrap:anywhere}.profile>div span{font-size:14px}.profile a{flex:none;display:grid;align-items:center;min-height:44px}
+#k-avatar{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;background:var(--accent-soft);color:var(--accent)}
+.profile[aria-busy=true] #k-avatar{background:none;border:3px solid var(--line);border-top-color:var(--accent);animation:turn .8s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.profile[aria-busy=true] #k-avatar{animation:none}}
+.channel-field{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}.channel-field:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .channel-field span{display:grid;place-items:center;width:44px;flex:none;font-size:18px;font-weight:600;color:var(--muted);background:color-mix(in srgb,var(--ink) 6%,transparent);border-right:1px solid var(--line)}.channel-field input{flex:1;border:0;border-radius:0;outline:none}
 #k-results{display:grid;gap:6px;max-height:260px;overflow-y:auto;padding:3px}#k-results button{text-align:start;display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}#slack .note{margin:0}
 #s-tools{gap:6px}#s-tools button{min-width:44px}
@@ -107,8 +112,7 @@ footer{border-top:1px solid var(--line);padding-top:16px;font-size:14px;color:va
 <div id="s-text" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="s-title" autofocus></div>
 <div class="row between"><button type="button" id="s-reset">Reset from board</button><div class="row"><button type="button" id="s-close">Close</button><button type="button" id="s-copy" aria-live="polite">Copy</button><button type="button" class="main" id="s-slack">Send to Slack</button></div></div></dialog>
 <dialog id="slack" aria-labelledby="k-title"><h2 id="k-title">Send to Slack</h2>
-<p id="k-account" class="muted" style="margin-top:6px" hidden></p>
-<p style="margin-top:4px"><a id="k-settings" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener">Connect or disconnect in claude.ai settings</a></p>
+<div class="profile" id="k-profile" aria-busy="true"><span id="k-avatar" aria-hidden="true"></span><div role="status"><b id="k-account">Checking your Slack account...</b><span id="k-detail" class="muted"></span></div><a id="k-settings" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener" title="Opens your claude.ai connector settings" hidden>Disconnect</a></div>
 <section id="k-pick"><form id="k-form"><div class="channel-field"><span aria-hidden="true">#</span><input id="k-query" type="search" aria-label="Channel name" placeholder="Type a channel name" maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false"></div></form><div id="k-results"></div></section>
 <section id="k-confirm" hidden><p>Send the board summary to <b id="k-channel"></b>? <span id="k-as"></span></p><p class="note" id="k-warning"></p></section>
 <section id="k-sent" hidden><p><b id="k-sent-text"></b></p><p><a id="k-link" target="_blank" rel="noopener">Open in Slack</a></p></section>
@@ -263,7 +267,7 @@ $('s-copy').addEventListener('click',async()=>{
   copyTimer=setTimeout(()=>{$('s-copy').textContent='Copy'},2500)});
 const SLACK='Slack',FIND='slack_search_channels',POST='slack_send_message',PROFILE='slack_read_user_profile',CHANNEL_ID=/^[CG][A-Z0-9]{7,}$/;
 const slackReady=window.claude&&window.claude.use?window.claude.use('mcp').catch(()=>null):Promise.resolve(null);
-let channel=null,sending=false,searchRun=0,searchTimer=0,browsed=null,lastUsed=null;
+let channel=null,sending=false,searchRun=0,searchTimer=0,browsed=null,lastUsed=null,accountRun=0;
 const slackError=e=>({needs_reauth:'Slack needs you to sign in again: claude.ai Settings, Connectors.',server_not_connected:"Slack isn't connected. Add it in claude.ai Settings, Connectors, then try again.",selection_required:'You have more than one Slack connector. Choose one when claude.ai asks, then try again.',not_in_manifest:"Slack isn't allowed for this page.",blocked_by_policy:"This Slack action isn't available to you.",approval_required:'Slack needs your approval. Try again and choose Allow.',no_connectors:"Slack isn't available in this view. Use Copy instead.",rate_limited:'Too many tries. Wait a moment, then try again.',tool_error:'Slack said: '+(e&&e.message||'something went wrong')})[e&&e.code]||"Couldn't reach Slack. Use Copy instead, or try again.";
 const schemaOf=async(mcp,tool)=>{try{return (await mcp.describeTool(SLACK,tool)).inputSchema||null}catch(e){return null}};
 const fieldIn=(schema,names)=>names.find(n=>schema&&schema.properties&&schema.properties[n]);
@@ -325,7 +329,7 @@ async function search(){
   try{const list=await lookup(query);if(run===searchRun)showChannels(list,list.length?'':'No channels found for #'+query+'.')}
   catch(error){if(run===searchRun)showChannels([],slackError(error))}}
 async function openSlack(){
-  $('k-query').value='';slackView('pick');showChannels([],'Loading channels...');$('slack').showModal();$('k-query').focus();
+  $('k-query').value='';slackView('pick');showChannels([],'Loading channels...');accountLoading();$('slack').showModal();$('k-query').focus();
   const run=++searchRun;
   try{const saved=(await db.doc('settings/slack').get()).data();
     if(saved&&CHANNEL_ID.test(saved.id)&&saved.name)lastUsed={id:saved.id,name:String(saved.name),kind:saved.kind}}catch(e){}
@@ -342,10 +346,17 @@ function accountIn(result){
   walk(result.structuredContent||null);for(const block of result.content||[])if(block.type==='text')walk(block.text);
   const name=info.real||info.shown||info.plain||info.email;
   return name?{name,detail:[info.email!==name&&info.email,info.team].filter(Boolean).join(', ')}:null}
+function paintAccount(state,name,detail){
+  $('k-profile').setAttribute('aria-busy',state==='loading');
+  $('k-account').textContent=name;$('k-detail').textContent=detail||'';$('k-detail').hidden=!detail;
+  $('k-avatar').textContent=state==='loading'?'':state==='connected'?name.split(/\s+/).slice(0,2).map(w=>[...w][0]||'').join('').toUpperCase():'?';
+  $('k-settings').hidden=state==='loading'||state==='unavailable';$('k-settings').textContent=state==='off'?'Connect':'Disconnect';
+  $('k-as').textContent=state==='connected'?'It posts as '+name+'.':'It posts from your connected Slack account.'}
+const accountLoading=()=>{++accountRun;paintAccount('loading','Checking your Slack account...')};
 async function showAccount(){
-  const paint=(line,as)=>{$('k-account').textContent=line;$('k-account').hidden=!line;$('k-as').textContent=as};
+  const run=++accountRun,paint=(...args)=>{if(run===accountRun)paintAccount(...args)};
   try{
-    const mcp=await slackReady;if(!mcp)return paint('','It posts from your Slack account.');
+    const mcp=await slackReady;if(!mcp)return paint('unavailable',"Slack isn't available in this view");
     const about=async name=>{try{return await mcp.describeTool(SLACK,name)}catch(e){return null}};
     const ownId=tool=>(tool&&tool.description||'').match(/\bU[A-Z0-9]{7,}\b/);
     const profile=async()=>{
@@ -356,8 +367,12 @@ async function showAccount(){
     let answer;
     try{answer=await profile()}catch(e){if(!e||e.code!=='tool_error')throw e;answer=await profile()}
     const account=accountIn(answer.result);if(!account)throw {code:'no_name_in_answer'};
-    paint('Connected as '+account.name+(account.detail?' ('+account.detail+')':''),'It posts as '+account.name+'.')
-  }catch(e){paint(browsed?"Slack is connected, but the page couldn't read the account name. Reason: "+(e&&e.code||'unknown')+(e&&e.code==='tool_error'&&e.message?', '+String(e.message).slice(0,160):'')+'.':'','It posts from your connected Slack account.')}}
+    paint('connected',account.name,account.detail)
+  }catch(e){
+    const code=e&&e.code||'unknown';
+    if(code==='server_not_connected')paint('off',"Slack isn't connected",'Connect it in claude.ai settings to send.');
+    else if(code==='needs_reauth')paint('off','Slack is signed out','Sign in again in claude.ai settings.');
+    else paint('unknown',browsed?'Slack is connected':"Couldn't check your Slack account","The account name couldn't be read. Reason: "+code+(code==='tool_error'&&e.message?', '+String(e.message).slice(0,160):'')+'.')}}
 function showChannels(list,status){
   $('k-results').replaceChildren(...list.map(c=>{const b=make('button');b.type='button';b.append(make('span','','#'+c.name),make('span','muted',[c.last&&'Last used',kindLabel(c.kind)].filter(Boolean).join(' · ')));b.addEventListener('click',()=>pickChannel(c));return b}));
   $('k-status').textContent=status;$('k-status').hidden=!status}
@@ -390,9 +405,9 @@ let leftForSettings=false;
 $('k-settings').addEventListener('click',()=>{leftForSettings=true});
 const recheckSlack=async()=>{
   if(!leftForSettings||document.hidden||sending)return;
-  leftForSettings=false;browsed=null;$('k-account').hidden=true;$('k-account').textContent='';$('k-as').textContent='It posts from your connected Slack account.';
-  if(!$('slack').open||!$('k-sent').hidden)return;
-  $('k-query').value='';slackView('pick');await browse();showAccount()};
+  leftForSettings=false;browsed=null;if(!$('slack').open)return;
+  accountLoading();if($('k-sent').hidden){$('k-query').value='';slackView('pick');await browse()}
+  showAccount()};
 addEventListener('focus',recheckSlack);document.addEventListener('visibilitychange',recheckSlack);
 $('m-delete').addEventListener('click',async()=>{
   if(!deleteArmed){deleteArmed=true;$('m-delete-text').textContent='Delete for good?';return}
